@@ -4,6 +4,11 @@
  * still comes from WordPress unchanged. Copy approved by the owner (UX-010).
  */
 export const PORTFOLIO_SEO_OVERRIDES: Record<number, { title?: string; description?: string }> = {
+  // crc-website — GSC query is the foundation's full name; WP text only says "CRC" (UX-016)
+  6955: {
+    description:
+      "ปรับปรุงเว็บไซต์ของมูลนิธิศูนย์ข้อมูลชุมชน (CRC) ให้เข้าถึงข้อมูลและบริการขององค์กรได้ดีขึ้น ผลงานของ วิศรุต แสนคำ",
+  },
   // sexworker-covide — GSC pos ~4, 0% CTR
   6397: {
     title: "Sex Worker เชียงใหม่ยุคโควิด: ชีวิตที่ไร้การเยียวยา | วิดีโอสารคดี ประชาไท",
