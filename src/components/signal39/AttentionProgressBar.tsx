@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Zap } from "lucide-react";
 import type { CognitiveCostResult } from "@/utils/cognitiveCost";
-import { T } from "@/lib/tokens";
 
 interface AttentionProgressBarProps {
   cost: CognitiveCostResult;
@@ -59,7 +58,7 @@ export default function AttentionProgressBar({ cost }: AttentionProgressBarProps
           width: 4,
           zIndex: 1000,
           borderRadius: 2,
-          backgroundColor: T.border,
+          backgroundColor: "var(--color-edge)",
         }}
       >
         {/* Fill — grows from top */}
@@ -86,21 +85,11 @@ export default function AttentionProgressBar({ cost }: AttentionProgressBarProps
         }}
       >
         <div
-          className="flex items-center gap-1.5 rounded-md px-2 py-1"
-          style={{
-            backgroundColor: "rgba(255,255,255,0.95)",
-            border: `1px solid ${T.border}`,
-            backdropFilter: "blur(8px)",
-            whiteSpace: "nowrap",
-          }}
+          className="flex items-center gap-1.5 rounded-md px-2.5 py-1 bg-canvas border border-edge whitespace-nowrap text-sm tabular-nums"
         >
-          <Zap size={10} style={{ color: barColor }} strokeWidth={2} fill={barColor} />
-          <span style={{ fontFamily: "monospace", fontSize: 11, color: barColor, fontWeight: 600 }}>
-            {spentKB}
-          </span>
-          <span style={{ fontFamily: "monospace", fontSize: 9, color: T.textDim }}>
-            / {cost.kbCost} KB
-          </span>
+          <Zap size={12} style={{ color: barColor }} strokeWidth={2} fill={barColor} />
+          <span className="font-semibold text-content">{spentKB}</span>
+          <span className="text-dim">/ {cost.kbCost} KB</span>
         </div>
       </div>
     </>

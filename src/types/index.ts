@@ -54,6 +54,7 @@ export interface SiteConfig {
     linkedin?: string;
     email: string;
     phone?: string;
+    phoneDisplay?: string;
   };
   api: {
     wordpress: {

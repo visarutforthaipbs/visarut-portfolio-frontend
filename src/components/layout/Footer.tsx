@@ -17,7 +17,7 @@ export function Footer() {
       role="contentinfo"
       className="mt-auto flex justify-center w-full border-t border-edge bg-canvas"
     >
-      <div className="max-w-5xl w-full mx-auto px-5 md:px-6">
+      <div className="max-w-6xl w-full mx-auto px-5 md:px-6">
         <div className="flex justify-between items-center py-6 flex-wrap gap-3">
           <span className="text-sm text-dim">
             © {new Date().getFullYear()} {siteConfig.authorTh}

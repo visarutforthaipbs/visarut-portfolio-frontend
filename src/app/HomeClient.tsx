@@ -132,7 +132,7 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
                     className="inline-flex items-center gap-1.5 min-h-[36px] hover:text-content transition-colors"
                   >
                     <Phone size={14} aria-hidden="true" />
-                    <span>{phone}</span>
+                    <span>{siteConfig.social.phoneDisplay}</span>
                   </a>
                 )}
               </div>

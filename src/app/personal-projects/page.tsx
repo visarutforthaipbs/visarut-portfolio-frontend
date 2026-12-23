@@ -65,7 +65,7 @@ export default function PersonalProjectsPage() {
       <section
         role="region"
         aria-label="#PHOTOFORAIR"
-        className="relative w-full h-[45vh] md:h-[70vh] overflow-hidden"
+        className="relative w-full min-h-[45vh] md:min-h-[70vh] flex overflow-hidden"
       >
         {/* Background Image */}
         <div
@@ -74,7 +74,7 @@ export default function PersonalProjectsPage() {
         />
 
         {/* Hero Content */}
-        <div className="h-full relative z-[1] flex items-center justify-center px-5 md:px-6">
+        <div className="w-full relative z-[1] flex items-center justify-center px-5 md:px-6 py-10 md:py-16">
           <div className="flex flex-col gap-4 items-center w-full max-w-[1200px]">
             <div className="flex items-center gap-3 justify-center">
               <span className="bg-surface text-content px-4 py-2 rounded-full text-base">
@@ -84,24 +84,24 @@ export default function PersonalProjectsPage() {
                 Photography
               </span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white text-center" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.3)" }}>
+            <h1 className="text-[2rem] md:text-5xl font-bold text-white text-center" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.3)" }}>
               #PHOTOFORAIR
             </h1>
             <p className="text-xl md:text-2xl text-white text-center" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.3)" }}>
               เปลี่ยนภาพถ่ายเพื่ออากาศที่เท่ากัน
             </p>
             {/* Campaign Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-              <div className="bg-surface p-6 rounded-lg border border-edge shadow-sm">
+            <div className="grid grid-cols-2 gap-3 md:gap-6 w-full max-w-2xl">
+              <div className="bg-surface p-4 md:p-6 rounded-lg border border-edge shadow-sm">
                 <div className="flex flex-col gap-2 items-center">
                   <span className="text-sm text-dim thai-text">จำนวนเงินที่ได้แล้ว</span>
-                  <p className="text-3xl text-content font-bold">13,016 บาท</p>
+                  <p className="text-xl md:text-3xl text-content font-bold">13,016 บาท</p>
                 </div>
               </div>
-              <div className="bg-surface p-6 rounded-lg border border-edge shadow-sm">
+              <div className="bg-surface p-4 md:p-6 rounded-lg border border-edge shadow-sm">
                 <div className="flex flex-col gap-2 items-center">
                   <span className="text-sm text-dim thai-text">จำนวนหน้ากาก N95</span>
-                  <p className="text-3xl text-content font-bold">591 ชิ้น</p>
+                  <p className="text-xl md:text-3xl text-content font-bold">591 ชิ้น</p>
                 </div>
               </div>
             </div>
@@ -124,7 +124,7 @@ export default function PersonalProjectsPage() {
           แม้แต่อากาศหายใจของเรายังไม่เท่ากัน
         </h2>
 
-        <p className="text-sm md:text-lg text-muted leading-[1.8] text-left">
+        <p className="text-base md:text-lg text-muted leading-[1.8] text-left">
           ปัญหาฝุ่นควัน PM2.5
           ในเชียงใหม่วิกฤตจนทำให้มีผู้เสียชีวิตจากการดับไฟป่า 5 คนในปีที่แล้ว
           และส่งผลกระทบโดยตรงต่อสุขภาพส่วนตัวของผู้เขียนจนเลือดกำเดาไหลขณะหาข้อมูลเรื่องนี้
@@ -133,7 +133,7 @@ export default function PersonalProjectsPage() {
           วันต่อเดือน
         </p>
 
-        <p className="text-sm md:text-lg text-muted leading-[1.8] text-left">
+        <p className="text-base md:text-lg text-muted leading-[1.8] text-left">
           หลายคนต้องใช้ชีวิตกว่า 3 เดือนภายใต้หมอกควันพิษตลอด 24 ชั่วโมง
           การป้องกันตัวด้วยเครื่องฟอกอากาศ (ราคาเริ่มต้นกว่า 3,000 บาท)
           และหน้ากาก N95 ได้กลายเป็น &ldquo;ของหรูหรา&rdquo; สำหรับคนจำนวนมาก
@@ -142,7 +142,7 @@ export default function PersonalProjectsPage() {
           คนในเชียงใหม่ที่ต้องการอากาศบริสุทธิ์
         </p>
 
-        <p className="text-sm md:text-lg text-muted leading-[1.8] text-left">
+        <p className="text-base md:text-lg text-muted leading-[1.8] text-left">
           กลุ่มแรงงานข้ามชาติที่ทำงานเสี่ยงอยู่แล้ว มองว่าฝุ่นควัน PM2.5
           เป็นเพียงปัญหาเล็กน้อยเมื่อเทียบกับปัญหาหลักด้านรายได้และความมั่นคง
           แต่ทำได้เพียงใช้หน้ากากอนามัยราคาถูก เพราะหน้ากาก N95
@@ -188,7 +188,7 @@ export default function PersonalProjectsPage() {
               <h3 className="text-lg md:text-xl font-semibold text-content mb-2">
                 ร่วมมือกับ ตี่ต่าง
               </h3>
-              <p className="text-sm md:text-lg text-muted leading-[1.8] mb-4">
+              <p className="text-base md:text-lg text-muted leading-[1.8] mb-4">
                 แคมเปญนี้ดำเนินการร่วมกับ <strong>ตี่ต่าง</strong>
                 ผู้ที่ทำงานใกล้ชิดกับชุมชนแรงงานข้ามชาติในเชียงใหม่
                 โดยตี่ต่างเป็นผู้ช่วยจัดเก็บเงินที่ได้จากการขาย preset
@@ -230,7 +230,7 @@ export default function PersonalProjectsPage() {
           <h2 className="text-2xl md:text-3xl font-bold text-content">
             ข่าวและการรายงาน
           </h2>
-          <p className="text-sm md:text-lg text-dim">
+          <p className="text-base md:text-lg text-dim">
             แคมเปญนี้ได้เริ่มต้นตั้งแต่ปี 2564 และได้รับความสนใจจากสื่อหลายแห่ง
           </p>
         </div>
@@ -312,7 +312,7 @@ export default function PersonalProjectsPage() {
                     3 ลักษณะเด่นของ &ldquo;ฤดูฝุ่นควัน&rdquo; ในเชียงใหม่
                   </h2>
 
-                  <p className="text-sm md:text-lg text-muted leading-[1.8] mb-4 text-left">
+                  <p className="text-base md:text-lg text-muted leading-[1.8] mb-4 text-left">
                     ความสามารถพิเศษของคนที่อาศัยอยู่ในเชียงใหม่แบบผม
                     คือสามารถที่จะบอกได้ว่าฝุ่นควันที่เห็นอยู่ตรงหน้านี้น่าจะมีค่า
                     AQI เท่าไหร่ โดยสังเกตจากลักษณะของแสง สี
@@ -329,7 +329,7 @@ export default function PersonalProjectsPage() {
                     1.แสงนุ่ม ๆ จากฝุ่นควันที่ปกคลุม (Soft-Box from Haze)
                   </h3>
 
-                  <p className="text-sm md:text-lg text-muted leading-[1.8] mb-4 text-left">
+                  <p className="text-base md:text-lg text-muted leading-[1.8] mb-4 text-left">
                     ทุกวันนี้ ชีวิตชาวเชียงใหม่ในช่วงเดือนมีนาคม-พฤษภาคม
                     รู้จักมักคุ้นกับสภาพอากาศระดับ 150 – 500 AQI เป็นอย่างดี
                     เพราะบรรยากาศเช่นนี้ ปกคลุมเมืองเชียงใหม่ตั้งแต่เช้ายันเช้า
@@ -371,7 +371,7 @@ export default function PersonalProjectsPage() {
                     2.โทนอุ่น ๆ จากไฟป่ายามพระอาทิตย์ตก (Warm Tone by Wildfire)
                   </h3>
 
-                  <p className="text-sm md:text-lg text-muted leading-[1.8] mb-4 text-left">
+                  <p className="text-base md:text-lg text-muted leading-[1.8] mb-4 text-left">
                     อีกจุดเด่นสำคัญของ CNXPM2.5
                     คือสีเหลืองอบอวนอยู่ในจังหวัดเชียงใหม่
                     โดยได้รับแรงบัลดาลใจมากจากสีของท้องฟ้ายามเย็นและไฟป่าที่ไหม้อยู่บนดอยสุเทพ
@@ -408,7 +408,7 @@ export default function PersonalProjectsPage() {
                     pollution)
                   </h3>
 
-                  <p className="text-sm md:text-lg text-muted leading-[1.8] mb-4 text-left">
+                  <p className="text-base md:text-lg text-muted leading-[1.8] mb-4 text-left">
                     faded look
                     นี้จะเห็นได้เฉพาะช่วงที่ฝุ่นควันมีความหนาแน่นสูงหรือตั้งแต่
                     500 AQI ขึ้นไป ลักษณะสำคัญคือ Faded look
@@ -458,33 +458,19 @@ export default function PersonalProjectsPage() {
                 <h2 className="text-xl md:text-2xl font-semibold text-content text-center w-full">
                   ตัวอย่างภาพที่ใช้ CNXPM2.5
                 </h2>
-                <p className="text-sm md:text-lg text-muted leading-[1.8] text-left">
+                <p className="text-base md:text-lg text-muted leading-[1.8] text-left">
                   สามารถใช้ preset ตัวนี้แล้ว tag #cnxpm25 และ #photoforair ใน
-                  instagram ได้เลย แล้วภาพจะถูกนำมา repost ในนี้
+                  instagram ได้เลย
                 </p>
-                {/* Instagram Feed from EmbedSocial */}
-                <div className="w-full mt-12">
-                  <iframe
-                    src="https://app.mirror-app.com/feed-instagram/351ad4cb-df04-4add-b467-fbe826b8bf03/preview"
-                    title="Instagram feed #PHOTOFORAIR"
-                    style={{
-                      width: "100%",
-                      border: "none",
-                      overflow: "hidden",
-                    }}
-                    scrolling="no"
-                    onLoad={(e: React.SyntheticEvent<HTMLIFrameElement>) => {
-                      if (typeof window !== "undefined") {
-                        const win = window as typeof window & {
-                          iFrameSetup?: (el: HTMLIFrameElement) => void;
-                        };
-                        if (typeof win.iFrameSetup === "function") {
-                          win.iFrameSetup(e.currentTarget);
-                        }
-                      }
-                    }}
-                  />
-                </div>
+                {/* The third-party feed now refuses to be embedded, so link to Instagram instead. */}
+                <a
+                  href="https://www.instagram.com/explore/tags/photoforair/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full border border-edge bg-canvas text-sm font-semibold text-content hover:bg-surface transition-colors self-center"
+                >
+                  ดูภาพ #photoforair บน Instagram
+                </a>
 
                 {/* Final CTA Button */}
                 <div className="flex justify-center w-full mt-8">

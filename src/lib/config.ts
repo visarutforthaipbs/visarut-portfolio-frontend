@@ -47,6 +47,7 @@ export const siteConfig: SiteConfig = {
     linkedin: "https://www.linkedin.com/in/visarut-sankham-99b008b9/",
     email: "visarut298@gmail.com",
     phone: "+66-627-283-058",
+    phoneDisplay: "062-728-3058",
   },
   api: {
     wordpress: {
