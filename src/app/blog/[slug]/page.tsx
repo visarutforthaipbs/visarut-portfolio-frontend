@@ -187,7 +187,7 @@ export default async function BlogPostPage({
       {
         "@type": "ListItem",
         position: 2,
-        name: "บล็อก",
+        name: "บทความ",
         item: `${siteConfig.url}/blog`,
       },
       {

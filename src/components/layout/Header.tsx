@@ -98,7 +98,7 @@ export function Header() {
                   className="w-full"
                 >
                   <span
-                    className={`block w-full text-sm py-2 px-3 rounded-lg ${
+                    className={`flex items-center w-full min-h-[44px] text-base px-3 rounded-lg ${
                       isActive ? "text-content bg-surface font-semibold" : "text-dim"
                     }`}
                   >

@@ -9,7 +9,7 @@ const DESCRIPTION =
   "บทความ ความคิดเห็น และประสบการณ์จากการทำงานสื่อของวิศรุต แสนคำ ผู้ผลิตสื่ออิสระ เชียงใหม่ ว่าด้วยภาพถ่าย วิดีโอ เว็บไซต์ และงานข่าว";
 
 export const metadata: Metadata = generateSEO({
-  title: "บล็อก",
+  title: "บทความ",
   description: DESCRIPTION,
   url: "/blog",
 });
@@ -46,7 +46,7 @@ export default async function BlogPage() {
         data={generateHubPageSchema({
           type: "Blog",
           path: "/blog",
-          name: "บล็อก",
+          name: "บทความ",
           description: DESCRIPTION,
         })}
       />

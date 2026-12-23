@@ -84,7 +84,7 @@ export default function PersonalProjectsPage() {
                 Photography
               </span>
             </div>
-            <h1 className="text-[2rem] md:text-5xl font-bold text-white text-center" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.3)" }}>
+            <h1 className="text-[1.75rem] md:text-[2.5rem] font-bold text-white text-center" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.3)" }}>
               #PHOTOFORAIR
             </h1>
             <p className="text-xl md:text-2xl text-white text-center" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.3)" }}>

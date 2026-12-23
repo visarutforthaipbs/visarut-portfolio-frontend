@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Layout } from "@/components/layout";
+import { Layout, PageHeader } from "@/components/layout";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { getBlogPostImage, decodeHtmlEntities } from "@/utils";
 import type {
@@ -42,51 +42,29 @@ export default function BlogClient({ initialPosts, initialCategories }: BlogClie
 
   return (
     <Layout>
-      {/* Hero */}
-      <section
-        className="bg-canvas py-20 md:py-28 flex justify-center w-full"
-        role="region"
-        aria-label="บล็อก"
-      >
-        <div className="max-w-3xl mx-auto px-5 md:px-6">
-          <div className="flex flex-col gap-5 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold text-content tracking-tight">
-              บล็อก
-            </h1>
-            <p className="text-base md:text-lg text-muted leading-[1.8]">
-              บทความ ความคิดเห็น และประสบการณ์จากการทำงานด้านสื่อ
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Divider */}
-      <div className="w-full flex justify-center bg-canvas" aria-hidden="true">
-        <div className="w-[60px] h-px bg-edge" />
-      </div>
+      <PageHeader title="บทความ" lead="บทความ ความคิดเห็น และประสบการณ์จากการทำงานด้านสื่อ" />
 
       {/* Content */}
       <section
-        className="bg-canvas py-16 md:py-24 flex justify-center w-full"
+        className="bg-canvas pb-16 md:pb-24 flex justify-center w-full"
         role="region"
         aria-label="รายการบทความ"
       >
-        <div className="max-w-5xl mx-auto px-5 md:px-6 w-full">
+        <div className="max-w-6xl mx-auto px-5 md:px-6 w-full">
           <div className="flex flex-col gap-8 w-full">
             {/* Category Filter */}
             {categories.length > 0 && (
-              <div className="flex items-center gap-3 justify-center flex-wrap" role="tablist" aria-label="ตัวกรองหมวดหมู่">
+              <div className="flex items-center gap-2 flex-wrap" role="group" aria-label="ตัวกรองหมวดหมู่">
                 {filterOptions.map((option) => (
                   <button
                     key={option.value}
                     onClick={() => setSelectedCategory(option.value)}
-                    className={`text-sm transition-colors duration-150 bg-transparent border-none cursor-pointer ${
+                    className={`px-4 min-h-[44px] rounded-full border text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                       selectedCategory === option.value
-                        ? "text-content"
-                        : "text-dim hover:text-content"
+                        ? "bg-brand-dim text-accent-on-tint border-accent/40"
+                        : "bg-canvas text-muted border-edge/60 hover:text-content hover:bg-surface"
                     }`}
-                    role="tab"
-                    aria-selected={selectedCategory === option.value}
+                    aria-pressed={selectedCategory === option.value}
                   >
                     {option.label}
                   </button>
@@ -127,7 +105,7 @@ function BlogPostCard({ post }: { post: BlogPost }) {
     <Link href={`/blog/${post.slug}`} aria-label={post.title.rendered.replace(/<[^>]*>/g, '')}>
       <article className="cursor-pointer group">
         {/* Image */}
-        <div className="relative h-[200px] bg-surface overflow-hidden rounded-md flex items-center justify-center">
+        <div className="relative aspect-4/3 bg-surface overflow-hidden rounded-2xl flex items-center justify-center">
           {featuredImage ? (
             <img
               src={featuredImage}
@@ -136,7 +114,7 @@ function BlogPostCard({ post }: { post: BlogPost }) {
               loading="lazy"
             />
           ) : (
-            <span className="text-dim text-xs" />
+            <span className="text-dim text-sm" />
           )}
         </div>
 
@@ -145,7 +123,7 @@ function BlogPostCard({ post }: { post: BlogPost }) {
             {decodeHtmlEntities(post.title.rendered)}
           </h2>
 
-          <div className="flex items-center gap-2 text-xs text-dim">
+          <div className="flex items-center gap-2 text-sm text-dim">
             <span>
               {new Date(post.date).toLocaleDateString("th-TH", {
                 year: "numeric",
@@ -157,7 +135,7 @@ function BlogPostCard({ post }: { post: BlogPost }) {
 
           {post.excerpt.rendered && (
             <span
-              className="text-xs text-muted leading-[1.6] line-clamp-2"
+              className="text-sm text-muted leading-[1.6] line-clamp-2"
               dangerouslySetInnerHTML={{
                 __html: sanitizeHtml(post.excerpt.rendered.replace(/<[^>]*>/g, "")),
               }}

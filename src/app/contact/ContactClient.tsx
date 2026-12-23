@@ -2,7 +2,9 @@
 
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Layout } from "@/components/layout";
+import { Layout, PageHeader } from "@/components/layout";
+import { fieldInputClass, fieldLabelClass } from "@/components/ui/formStyles";
+import { siteConfig } from "@/lib/config";
 import Link from "next/link";
 import { createContactMailto, submitContactForm } from "@/lib/contact";
 
@@ -58,37 +60,22 @@ export default function ContactClient({ initialSubject = "" }: { initialSubject?
     }
   };
 
-  const inputClass =
-    "w-full bg-transparent border-b border-edge focus:border-content outline-none text-base text-content py-3 placeholder:text-dim transition-colors";
-
   return (
     <Layout>
-      <section
-        className="bg-canvas flex justify-center w-full px-5 py-14 md:px-6 md:py-20"
-        role="region"
-        aria-label="ติดต่อ"
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <div className="flex max-w-2xl flex-col gap-4">
-            <h1 className="text-3xl font-bold text-content tracking-tight md:text-5xl">
-              ติดต่อ
-            </h1>
-            <p className="text-base text-muted leading-[1.8] md:text-lg">
-              เล่าโจทย์งาน ภาพที่อยากสื่อ หรือรายละเอียดโปรเจกต์ได้เลย เราจะคุยกันให้ชัดก่อนเริ่มผลิตงาน
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        title="ติดต่อ"
+        lead="เล่าโจทย์งาน ภาพที่อยากสื่อ หรือรายละเอียดโปรเจกต์ได้เลย เราจะคุยกันให้ชัดก่อนเริ่มผลิตงาน"
+      />
 
       <section
-        className="bg-canvas flex justify-center w-full px-5 pb-16 md:px-6 md:pb-24"
+        className="bg-canvas max-w-6xl mx-auto w-full px-5 pb-16 md:px-6 md:pb-24"
         role="region"
         aria-label="ส่งข้อความ"
       >
-        <div className="mx-auto grid w-full max-w-5xl gap-12 border-t border-edge pt-10 md:grid-cols-[minmax(0,1fr)_320px] md:gap-16 md:pt-14">
+        <div className="mx-auto grid w-full max-w-6xl gap-12 border-t border-edge pt-10 md:grid-cols-[minmax(0,1fr)_320px] md:gap-16 md:pt-14">
           <div className="flex min-w-0 flex-col gap-8">
             <div className="flex flex-col gap-2">
-              <h2 className="text-lg font-medium text-content md:text-xl">
+              <h2 className="text-xl md:text-2xl font-bold text-content tracking-tight">
                 ส่งข้อความ
               </h2>
               <p className="max-w-xl text-sm leading-7 text-muted">
@@ -134,68 +121,64 @@ export default function ContactClient({ initialSubject = "" }: { initialSubject?
                   />
                 </div>
                 <div>
-                  <label htmlFor="name" className="sr-only">ชื่อ</label>
+                  <label htmlFor="name" className={fieldLabelClass}>ชื่อ</label>
                   <input
                     id="name"
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    placeholder="ชื่อ"
-                    aria-label="ชื่อ"
+                    placeholder="ชื่อ-นามสกุล หรือหน่วยงาน"
                     autoComplete="name"
                     minLength={2}
                     maxLength={100}
-                    className={inputClass}
+                    className={fieldInputClass}
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="sr-only">อีเมล</label>
+                  <label htmlFor="email" className={fieldLabelClass}>อีเมล</label>
                   <input
                     id="email"
                     name="email"
                     type="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    placeholder="อีเมล"
-                    aria-label="อีเมล"
+                    placeholder="yourname@domain.com"
                     autoComplete="email"
                     maxLength={254}
-                    className={inputClass}
+                    className={fieldInputClass}
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="subject" className="sr-only">หัวข้อ</label>
+                  <label htmlFor="subject" className={fieldLabelClass}>หัวข้อ</label>
                   <input
                     id="subject"
                     name="subject"
                     value={formData.subject}
                     onChange={handleInputChange}
-                    placeholder="หัวข้อ"
-                    aria-label="หัวข้อ"
+                    placeholder="เช่น ถ่ายภาพ / พัฒนาเว็บ / ผลิตวิดีโอ"
                     minLength={2}
                     maxLength={160}
-                    className={inputClass}
+                    className={fieldInputClass}
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="sr-only">ข้อความ</label>
+                  <label htmlFor="message" className={fieldLabelClass}>ข้อความ</label>
                   <textarea
                     id="message"
                     name="message"
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="ข้อความ (อย่างน้อย 10 ตัวอักษร)"
-                    aria-label="ข้อความ"
                     minLength={10}
                     maxLength={5000}
                     rows={5}
-                    className={`${inputClass} resize-y`}
+                    className={`${fieldInputClass} resize-y`}
                     required
                   />
                 </div>
@@ -219,7 +202,7 @@ export default function ContactClient({ initialSubject = "" }: { initialSubject?
             aria-label="ช่องทางติดต่อ"
           >
             <div className="flex flex-col gap-2">
-              <h2 className="text-lg font-medium text-content md:text-xl">
+              <h2 className="text-xl md:text-2xl font-bold text-content tracking-tight">
                 ช่องทางติดต่อ
               </h2>
               <p className="text-sm leading-7 text-muted">
@@ -253,7 +236,7 @@ export default function ContactClient({ initialSubject = "" }: { initialSubject?
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="text-sm text-muted">โทรศัพท์</span>
                   <span className="text-sm font-medium text-content transition-colors group-hover:text-muted md:text-[1rem]">
-                    062-728-3058
+                    {siteConfig.social.phoneDisplay}
                   </span>
                 </span>
               </Link>

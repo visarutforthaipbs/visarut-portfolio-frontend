@@ -88,7 +88,7 @@ export default function BlogPostClient({ slug, initialPost }: BlogPostClientProp
               </span>
               <Link href="/blog">
                 <span className="text-sm text-dim hover:text-content transition-colors">
-                  ← กลับไปบล็อก
+                  ← กลับไปหน้าบทความ
                 </span>
               </Link>
             </div>
@@ -101,25 +101,23 @@ export default function BlogPostClient({ slug, initialPost }: BlogPostClientProp
   return (
     <Layout>
       {cognitiveCost && <AttentionProgressBar cost={cognitiveCost} />}
-      <article className="bg-canvas py-12 md:py-28 flex justify-center w-full">
-        <div className="max-w-3xl mx-auto px-4 md:px-6 w-full overflow-hidden">
+      <article className="bg-canvas pt-8 md:pt-16 pb-16 md:pb-24 flex justify-center w-full">
+        <div className="max-w-3xl mx-auto px-5 md:px-6 w-full overflow-hidden">
           <div className="flex flex-col gap-6 md:gap-8">
             {/* Back */}
             <div className="w-full">
-              <Link href="/blog">
-                <span className="text-sm text-dim hover:text-content transition-colors duration-150">
-                  ← บล็อก
-                </span>
+              <Link href="/blog" className="inline-flex items-center min-h-[44px] text-sm text-dim hover:text-content transition-colors duration-150">
+                ← บทความทั้งหมด
               </Link>
             </div>
 
             {/* Header */}
-            <div className="flex flex-col gap-4 w-full text-center">
-              <h1 className="text-xl md:text-3xl font-bold text-content leading-[1.4] md:leading-[1.3] tracking-tight break-words">
+            <div className="flex flex-col items-start gap-4 w-full">
+              <h1 className="text-[1.75rem] md:text-[2.5rem] font-bold text-content leading-[1.3] tracking-tight break-words">
                 {decodeHtmlEntities(post.title.rendered)}
               </h1>
 
-              <span className="text-xs text-dim">
+              <span className="text-sm text-dim">
                 {new Date(post.date).toLocaleDateString("th-TH", {
                   year: "numeric",
                   month: "long",
@@ -135,7 +133,7 @@ export default function BlogPostClient({ slug, initialPost }: BlogPostClientProp
             </div>
 
             {/* Divider */}
-            <div className="w-[60px] h-px bg-edge mx-auto" />
+            <div className="w-full h-px bg-edge" />
 
             {/* Content */}
             <div

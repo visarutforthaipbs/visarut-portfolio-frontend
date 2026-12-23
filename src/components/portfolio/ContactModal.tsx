@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { X, Send, CheckCircle2, Mail, Phone } from "lucide-react";
+import { fieldInputClass, fieldLabelClass } from "@/components/ui/formStyles";
 import { createContactMailto, submitContactForm } from "@/lib/contact";
 
 interface ContactModalProps {
@@ -98,7 +99,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         <div className="flex items-center justify-between pb-3 border-b border-edge/60">
           <div>
             <h3 id="contact-modal-title" className="text-lg font-bold text-content leading-tight">ติดต่องาน &amp; สอบถาม</h3>
-            <span className="text-xs text-muted">วิศรุต แสนคำ • Visual Storyteller &amp; Producer</span>
+            <span className="text-sm text-muted">วิศรุต แสนคำ • Visual Storyteller &amp; Producer</span>
           </div>
           <button
             onClick={onClose}
@@ -115,7 +116,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               <CheckCircle2 size={32} />
             </div>
             <h4 className="text-base font-bold text-content">ส่งข้อความสำเร็จ!</h4>
-            <p className="text-xs text-muted max-w-xs">
+            <p className="text-sm text-muted max-w-xs">
               ขอบคุณที่สนใจร่วมงาน เราจะติดต่อกลับทางอีเมลของคุณโดยเร็วที่สุด
             </p>
           </div>
@@ -147,7 +148,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="contact-name" className="text-xs text-dim block mb-1 font-medium">ชื่อ / องค์กร</label>
+                <label htmlFor="contact-name" className={fieldLabelClass}>ชื่อ / องค์กร</label>
                 <input
                   id="contact-name"
                   type="text"
@@ -155,11 +156,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="ชื่อ-นามสกุล หรือ หน่วยงาน"
-                  className="w-full px-3.5 py-2.5 bg-surface border border-edge rounded-xl text-base sm:text-sm text-content focus:outline-none focus:border-accent"
+                  className={fieldInputClass}
                 />
               </div>
               <div>
-                <label htmlFor="contact-email" className="text-xs text-dim block mb-1 font-medium">อีเมล</label>
+                <label htmlFor="contact-email" className={fieldLabelClass}>อีเมล</label>
                 <input
                   id="contact-email"
                   type="email"
@@ -167,13 +168,13 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="yourname@domain.com"
-                  className="w-full px-3.5 py-2.5 bg-surface border border-edge rounded-xl text-base sm:text-sm text-content focus:outline-none focus:border-accent"
+                  className={fieldInputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="contact-subject" className="text-xs text-dim block mb-1 font-medium">หัวข้อ</label>
+              <label htmlFor="contact-subject" className={fieldLabelClass}>หัวข้อ</label>
               <input
                 id="contact-subject"
                 type="text"
@@ -181,12 +182,12 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 placeholder="เช่น ถ่ายภาพ / พัฒนาเว็บ / ผลิตวิดีโอ"
-                className="w-full px-3.5 py-2.5 bg-surface border border-edge rounded-xl text-base sm:text-sm text-content focus:outline-none focus:border-accent"
+                className={fieldInputClass}
               />
             </div>
 
             <div>
-              <label htmlFor="contact-message" className="text-xs text-dim block mb-1 font-medium">รายละเอียดข้อความ</label>
+              <label htmlFor="contact-message" className={fieldLabelClass}>รายละเอียดข้อความ</label>
               <textarea
                 id="contact-message"
                 rows={4}
@@ -194,14 +195,14 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="ข้อความหรือรายละเอียดโครงการที่ต้องการหารือ..."
-                className="w-full px-3.5 py-2.5 bg-surface border border-edge rounded-xl text-base sm:text-sm text-content focus:outline-none focus:border-accent resize-y"
+                className={`${fieldInputClass} resize-y`}
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 px-4 bg-content text-canvas font-semibold rounded-xl text-xs hover:opacity-90 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 mt-1"
+              className="w-full py-3 px-4 bg-content text-canvas font-semibold rounded-full min-h-[44px] text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 mt-1"
             >
               <Send size={14} />
               <span>{isSubmitting ? "กำลังส่งข้อความ..." : "ส่งข้อความ"}</span>
@@ -209,7 +210,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           </form>
         )}
 
-        <div className="pt-3 border-t border-edge/60 flex items-center justify-between text-xs text-dim">
+        <div className="pt-3 border-t border-edge/60 flex flex-wrap items-center justify-between gap-2 text-sm text-dim">
           <span className="flex items-center gap-1">
             <Mail size={12} /> visarut298@gmail.com
           </span>
