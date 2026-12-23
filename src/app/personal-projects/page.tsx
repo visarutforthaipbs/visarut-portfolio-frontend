@@ -55,14 +55,6 @@ export default function PersonalProjectsPage() {
       width: 1200,
       height: 630,
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "13016",
-      ratingCount: "1",
-      bestRating: "100000",
-      worstRating: "0",
-      description: "จำนวนเงินที่ได้จากการขาย Preset (บาท)",
-    },
   };
 
   return (
