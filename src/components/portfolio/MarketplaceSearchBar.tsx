@@ -21,82 +21,20 @@ interface MarketplaceSearchBarProps {
   hidePillsOnDesktop?: boolean;
 }
 
-export function MarketplaceSearchBar({
-  searchQuery,
-  onSearchChange,
-  selectedCategory,
-  onCategorySelect,
-  viewMode,
-  onViewModeChange,
-  sortBy,
-  onSortChange,
-  onToggleMobileSidebar,
-  totalCount,
-  hasAdditionalFilters = false,
-  additionalFilterLabel,
-  onClearAdditionalFilters,
-  hidePillsOnDesktop = false,
-}: MarketplaceSearchBarProps) {
-  const categoryPills = [
-    { value: "all", label: "ทั้งหมด" },
-    ...Object.entries(PORTFOLIO_CATEGORIES).map(([key, label]) => ({
-      value: key,
-      label,
-    })),
-  ];
+type SortAndViewProps = Pick<MarketplaceSearchBarProps, "sortBy" | "onSortChange" | "viewMode" | "onViewModeChange">;
 
+/** Sort + grid/list controls: in the toolbar from sm up, inside the filter drawer on phones. */
+export function SortAndView({ sortBy, onSortChange, viewMode, onViewModeChange }: SortAndViewProps) {
   return (
-    <div className="w-full flex flex-col gap-3.5 sm:gap-4 bg-surface/60 p-3.5 sm:p-5 rounded-2xl border border-edge/60 shadow-sm transition-all">
-      {/* Top row: Search input + Controls (Mobile-First stack) */}
-      <div className="flex flex-col md:flex-row items-center gap-3 w-full">
-        {/* Search input (16px text on mobile prevents iOS auto-zoom) */}
-        <div className="relative flex-1 w-full">
-          <Search
-            size={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim pointer-events-none"
-          />
-          <input
-            id="portfolio-search"
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="ค้นหาผลงาน หัวข้อ ชื่องาน หรือองค์กร..."
-            aria-label="ค้นหาผลงาน"
-            aria-keyshortcuts="Control+K Meta+K /"
-            className="w-full pl-10 pr-9 py-2.5 sm:py-2.5 bg-canvas border border-edge/80 rounded-xl text-base sm:text-sm text-content placeholder:text-dim focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all min-h-[44px]"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => onSearchChange("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-dim hover:text-content transition-colors p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="ล้างคำค้นหา"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        {/* Right side controls (Full touch targets on mobile) */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-end">
-          {/* Mobile Filter Drawer Button */}
-          {onToggleMobileSidebar && (
-            <button
-              onClick={onToggleMobileSidebar}
-              className="lg:hidden flex items-center justify-center gap-2 px-3.5 py-2.5 bg-canvas border border-edge rounded-xl text-xs font-semibold text-content hover:bg-surface transition-colors min-h-[44px] cursor-pointer"
-            >
-              <Filter size={15} className="text-accent" />
-              <span>ตัวกรอง</span>
-            </button>
-          )}
-
+    <>
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-dim hidden sm:inline-block">เรียงตาม:</span>
+            <span className="text-sm text-dim hidden xl:inline-block">เรียงตาม:</span>
             <select
               aria-label="เรียงลำดับผลงาน"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
-              className="bg-canvas border border-edge/80 rounded-xl px-3 py-2.5 sm:py-2 text-xs font-medium text-content focus:outline-none focus:border-accent cursor-pointer transition-colors min-h-[44px]"
+              className="bg-canvas border border-edge/80 rounded-xl px-3 py-2.5 sm:py-2 text-sm font-medium text-content focus:outline-none focus:border-accent cursor-pointer transition-colors min-h-[44px]"
             >
               <option value="latest">ล่าสุด</option>
               <option value="oldest">เก่าสุด</option>
@@ -133,6 +71,81 @@ export function MarketplaceSearchBar({
               <List size={16} />
             </button>
           </div>
+    </>
+  );
+}
+
+export function MarketplaceSearchBar({
+  searchQuery,
+  onSearchChange,
+  selectedCategory,
+  onCategorySelect,
+  viewMode,
+  onViewModeChange,
+  sortBy,
+  onSortChange,
+  onToggleMobileSidebar,
+  totalCount,
+  hasAdditionalFilters = false,
+  additionalFilterLabel,
+  onClearAdditionalFilters,
+  hidePillsOnDesktop = false,
+}: MarketplaceSearchBarProps) {
+  const categoryPills = [
+    { value: "all", label: "ทั้งหมด" },
+    ...Object.entries(PORTFOLIO_CATEGORIES).map(([key, label]) => ({
+      value: key,
+      label,
+    })),
+  ];
+
+  return (
+    <div className="w-full flex flex-col gap-3.5 sm:gap-4 bg-surface/60 p-3.5 sm:p-5 rounded-2xl border border-edge/60 shadow-sm transition-all">
+      {/* Top row: Search input + Controls (Mobile-First stack) */}
+      <div className="flex flex-row items-center gap-2.5 sm:gap-3 w-full">
+        {/* Search input (16px text on mobile prevents iOS auto-zoom) */}
+        <div className="relative flex-1 min-w-0">
+          <Search
+            size={18}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim pointer-events-none"
+          />
+          <input
+            id="portfolio-search"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="ค้นหาผลงาน"
+            aria-label="ค้นหาผลงาน"
+            aria-keyshortcuts="Control+K Meta+K /"
+            className="w-full pl-10 pr-9 py-2.5 sm:py-2.5 bg-canvas border border-edge/80 rounded-xl text-base sm:text-sm text-content placeholder:text-dim focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all min-h-[44px]"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => onSearchChange("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-dim hover:text-content transition-colors p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="ล้างคำค้นหา"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        {/* Right side controls (Full touch targets on mobile) */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {/* Mobile Filter Drawer Button */}
+          {onToggleMobileSidebar && (
+            <button
+              onClick={onToggleMobileSidebar}
+              className="lg:hidden flex items-center justify-center gap-2 px-3.5 py-2.5 bg-canvas border border-edge rounded-xl text-sm font-semibold text-content hover:bg-surface transition-colors min-h-[44px] cursor-pointer"
+            >
+              <Filter size={15} className="text-accent" />
+              <span>ตัวกรอง</span>
+            </button>
+          )}
+
+          <div className="hidden sm:flex items-center gap-2.5">
+            <SortAndView sortBy={sortBy} onSortChange={onSortChange} viewMode={viewMode} onViewModeChange={onViewModeChange} />
+          </div>
         </div>
       </div>
 
@@ -148,7 +161,7 @@ export function MarketplaceSearchBar({
             <button
               key={pill.value}
               onClick={() => onCategorySelect(pill.value)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer min-h-[38px] flex items-center shrink-0 ${
+              className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer min-h-[44px] flex items-center shrink-0 ${
                 isActive
                   ? "bg-brand-dim text-accent-on-tint border border-accent/40"
                   : "bg-canvas hover:bg-surface border border-edge/60 text-muted hover:text-content"
@@ -163,7 +176,7 @@ export function MarketplaceSearchBar({
 
       {/* Active filters status bar */}
       {(searchQuery || selectedCategory !== "all" || hasAdditionalFilters) && (
-        <div className="flex items-center justify-between pt-1 text-xs text-dim">
+        <div className="flex items-center justify-between pt-1 text-sm text-dim">
           <span role="status">
             พบผลงาน <strong className="text-content">{totalCount}</strong> รายการ
             {additionalFilterLabel && <span> · {additionalFilterLabel}</span>}
@@ -174,7 +187,7 @@ export function MarketplaceSearchBar({
               onCategorySelect("all");
               onClearAdditionalFilters?.();
             }}
-            className="text-accent hover:underline text-xs font-medium cursor-pointer"
+            className="text-accent hover:underline text-sm font-medium cursor-pointer min-h-[44px]"
           >
             ล้างตัวกรองทั้งหมด
           </button>

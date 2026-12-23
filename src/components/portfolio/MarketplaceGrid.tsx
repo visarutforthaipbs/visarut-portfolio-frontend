@@ -10,7 +10,10 @@ import { WordPressAPI } from "@/lib/wordpress";
 interface MarketplaceGridProps {
   items: PortfolioItem[];
   viewMode: "grid" | "list";
-  onQuickView: (item: PortfolioItem) => void;
+  /** Omit to let cards navigate straight to the project page. */
+  onQuickView?: (item: PortfolioItem) => void;
+  /** Set false when the grid sits low on the page, so its first cover is not fetched early. */
+  prioritizeFirst?: boolean;
   isLoading?: boolean;
 }
 
@@ -19,8 +22,10 @@ export function MarketplaceGrid({
   viewMode,
   onQuickView,
   isLoading = false,
+  prioritizeFirst = true,
 }: MarketplaceGridProps) {
   const handleCardClick = (e: React.MouseEvent, item: PortfolioItem) => {
+    if (!onQuickView) return;
     // Allow opening in new tab via middle-click or modifier keys
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
       return;
@@ -119,23 +124,23 @@ export function MarketplaceGrid({
                     src={getFeaturedImageUrl(item)}
                     alt={cleanTitle}
                     className="absolute inset-0 w-full h-full! object-cover object-center transition-opacity duration-200"
-                    priority={index < 1}
+                    priority={prioritizeFirst && index < 1}
                   />
                 </div>
 
                 {/* Text Content */}
                 <div className="flex flex-col gap-1 min-w-0 flex-1 justify-center">
                   <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <span className="text-xs font-semibold text-accent uppercase tracking-wider shrink-0">
+                    <span className="text-sm font-semibold text-accent shrink-0">
                       {categoryLabel}
                     </span>
                     {normalized.meta.clientName && (
-                      <span className="text-xs font-medium text-dim bg-surface px-1.5 py-0.5 rounded-full border border-edge truncate max-w-[110px] sm:max-w-[200px]">
+                      <span className="text-sm font-medium text-dim bg-surface px-1.5 py-0.5 rounded-full border border-edge truncate max-w-[110px] sm:max-w-[200px]">
                         {normalized.meta.clientName}
                       </span>
                     )}
                     {item.date && (
-                      <span className="text-xs text-dim shrink-0">
+                      <span className="text-sm text-dim shrink-0">
                         • {new Date(item.date).getFullYear() + 543}
                       </span>
                     )}
@@ -144,7 +149,7 @@ export function MarketplaceGrid({
                     {cleanTitle}
                   </h3>
                   {cleanExcerpt && (
-                    <p className="text-xs text-muted hidden sm:line-clamp-2">
+                    <p className="text-sm text-muted hidden sm:line-clamp-2">
                       {cleanExcerpt}
                     </p>
                   )}
@@ -153,7 +158,7 @@ export function MarketplaceGrid({
 
               {/* Action: Desktop button / Mobile chevron */}
               <div className="shrink-0 flex items-center">
-                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-canvas group-hover:bg-brand group-hover:text-on-brand border border-edge group-hover:border-accent rounded-xl text-xs font-semibold text-content transition-all">
+                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-canvas group-hover:bg-brand group-hover:text-on-brand border border-edge group-hover:border-accent rounded-xl text-sm font-semibold text-content transition-all">
                   <Eye size={14} />
                   <span>ดูรายละเอียด</span>
                 </div>
@@ -190,16 +195,16 @@ export function MarketplaceGrid({
                 src={getFeaturedImageUrl(item)}
                 alt={cleanTitle}
                 className="absolute inset-0 w-full h-full! object-cover object-center transition-opacity duration-200"
-                priority={index < 1}
+                priority={prioritizeFirst && index < 1}
               />
 
               {/* Overlay Category & Client Badges */}
               <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[85%]">
-                <span className="px-2.5 py-1 bg-black/70 text-white text-xs font-semibold rounded-full uppercase tracking-wider border border-white/10 shadow-xs">
+                <span className="px-2.5 py-1 bg-black/70 text-white text-sm font-semibold rounded-full border border-white/10 shadow-xs">
                   {categoryLabel}
                 </span>
                 {normalized.meta.clientName && (
-                  <span className="px-2.5 py-1 bg-brand text-on-brand text-xs font-semibold rounded-full border border-white/10 shadow-xs truncate max-w-[130px]">
+                  <span className="px-2.5 py-1 bg-brand text-on-brand text-sm font-semibold rounded-full border border-white/10 shadow-xs truncate max-w-[180px]">
                     {normalized.meta.clientName}
                   </span>
                 )}
@@ -207,7 +212,7 @@ export function MarketplaceGrid({
 
               {/* Hover Quick View overlay */}
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <span className="px-4 py-2 bg-white text-black text-xs font-semibold rounded-full shadow-lg flex items-center gap-1.5 transform group-hover:scale-105 transition-transform">
+                <span className="px-4 py-2 bg-white text-black text-sm font-semibold rounded-full shadow-lg flex items-center gap-1.5 transform group-hover:scale-105 transition-transform">
                   <Eye size={14} />
                   <span>ดูรายละเอียดผลงาน</span>
                 </span>
@@ -218,7 +223,7 @@ export function MarketplaceGrid({
             <div className="p-4 flex flex-col gap-2.5 flex-1 justify-between">
               <div className="flex flex-col gap-1.5">
                 {normalized.date && (
-                  <time dateTime={item.date} className="text-xs text-dim flex items-center gap-1">
+                  <time dateTime={item.date} className="text-sm text-dim flex items-center gap-1">
                     <Calendar size={12} />
                     {normalized.date}
                   </time>
@@ -227,20 +232,13 @@ export function MarketplaceGrid({
                   {cleanTitle}
                 </h3>
                 {cleanExcerpt && (
-                  <p className="text-xs text-muted line-clamp-2 leading-relaxed">
+                  <p className="text-sm text-muted line-clamp-2 leading-relaxed">
                     {cleanExcerpt}
                   </p>
                 )}
               </div>
 
-              {/* Bottom Card Footer Action */}
-              <div className="pt-3 border-t border-edge/40 flex items-center justify-between">
-                <span className="text-xs font-semibold text-accent group-hover:underline flex items-center gap-1">
-                  <span>ดูรายละเอียด</span>
-                  <ChevronRight size={14} />
-                </span>
               </div>
-            </div>
           </Link>
         );
       })}

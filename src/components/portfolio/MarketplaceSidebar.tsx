@@ -42,6 +42,8 @@ interface MarketplaceSidebarProps {
   isOpenMobile?: boolean;
   onCloseMobile?: () => void;
   onOpenContactModal?: () => void;
+  /** Extra controls shown at the top of the phone drawer (sort, view). */
+  mobileControls?: React.ReactNode;
 }
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -82,6 +84,7 @@ export function MarketplaceSidebar({
   isOpenMobile = false,
   onCloseMobile,
   onOpenContactModal,
+  mobileControls,
 }: MarketplaceSidebarProps) {
   const [showExperience, setShowExperience] = useState(false);
   const [showAwards, setShowAwards] = useState(false);
@@ -115,7 +118,7 @@ export function MarketplaceSidebar({
           </div>
           <div>
             <h3 className="text-sm font-bold text-content leading-tight">วิศรุต แสนคำ</h3>
-            <span className="text-xs text-accent font-semibold">ผู้ผลิตสื่ออิสระ</span>
+            <span className="text-sm text-accent font-semibold">ผู้ผลิตสื่ออิสระ</span>
           </div>
         </div>
 
@@ -123,14 +126,14 @@ export function MarketplaceSidebar({
         <div className="flex items-center gap-2">
           <a
             href="mailto:visarut298@gmail.com"
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 bg-canvas hover:bg-surface border border-edge rounded-xl text-xs font-semibold text-content transition-colors min-h-[38px]"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 bg-canvas hover:bg-surface border border-edge rounded-xl text-sm font-semibold text-content transition-colors min-h-[38px]"
           >
             <Mail size={13} className="text-accent" />
             <span>อีเมล</span>
           </a>
           <a
             href="tel:+66627283058"
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 bg-canvas hover:bg-surface border border-edge rounded-xl text-xs font-semibold text-content transition-colors min-h-[38px]"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 bg-canvas hover:bg-surface border border-edge rounded-xl text-sm font-semibold text-content transition-colors min-h-[38px]"
           >
             <Phone size={13} className="text-accent" />
             <span>โทรศัพท์</span>
@@ -141,7 +144,7 @@ export function MarketplaceSidebar({
         {onOpenContactModal && (
           <button
             onClick={() => { onCloseMobile?.(); onOpenContactModal(); }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-content text-canvas font-semibold rounded-full text-xs hover:opacity-85 active:scale-[0.98] transition-[opacity,transform] cursor-pointer min-h-[40px]"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-content text-canvas font-semibold rounded-full text-sm hover:opacity-85 active:scale-[0.98] transition-[opacity,transform] cursor-pointer min-h-[40px]"
           >
             <Send size={13} className="text-accent" />
             <span>ส่งข้อความติดต่องาน</span>
@@ -151,7 +154,7 @@ export function MarketplaceSidebar({
 
       {/* ── 2. CATEGORY NAVIGATION ── */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-bold text-dim uppercase tracking-wider px-2">
+        <span className="text-sm font-bold text-dim px-2">
           หมวดหมู่ผลงาน
         </span>
 
@@ -167,7 +170,7 @@ export function MarketplaceSidebar({
                 onCategorySelect(cat.key);
                 if (onCloseMobile) onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                 isSelected
                   ? "bg-brand/15 text-accent font-semibold border border-accent/30 shadow-2xs"
                   : "text-muted hover:text-content hover:bg-surface"
@@ -179,7 +182,7 @@ export function MarketplaceSidebar({
               </span>
               {count !== undefined && (
                 <span
-                  className={`text-xs px-2 py-0.5 rounded-full ${
+                  className={`text-sm px-2 py-0.5 rounded-full ${
                     isSelected ? "bg-brand text-on-brand font-bold" : "bg-surface text-dim font-medium"
                   }`}
                 >
@@ -193,7 +196,7 @@ export function MarketplaceSidebar({
 
       {/* ── 3. ORGANIZATION FILTER (FUZZY MATCHED) ── */}
       <div className="flex flex-col gap-2 pt-3 border-t border-edge/60">
-        <span className="text-xs font-bold text-dim uppercase tracking-wider px-2 flex items-center gap-1.5">
+        <span className="text-sm font-bold text-dim px-2 flex items-center gap-1.5">
           <Building2 size={13} />
           <span>องค์กร / โครงการ</span>
         </span>
@@ -209,7 +212,7 @@ export function MarketplaceSidebar({
                   onOrgSelect(org.id);
                   if (onCloseMobile) onCloseMobile();
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
                   isSelected
                     ? "bg-surface text-content font-semibold border border-edge/80 shadow-2xs"
                     : "text-muted hover:text-content hover:bg-surface/50"
@@ -218,7 +221,7 @@ export function MarketplaceSidebar({
                 <span>{org.label}</span>
                 <div className="flex items-center gap-1.5">
                   {count !== undefined && count > 0 && (
-                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-surface text-dim">
+                    <span className="text-sm px-1.5 py-0.5 rounded-full bg-surface text-dim">
                       {count}
                     </span>
                   )}
@@ -234,7 +237,7 @@ export function MarketplaceSidebar({
       <div className="flex flex-col gap-2 pt-3 border-t border-edge/60">
         <button
           onClick={() => setShowExperience(!showExperience)}
-          className="w-full flex items-center justify-between px-2 min-h-[36px] rounded-lg text-xs font-bold text-dim uppercase tracking-wider cursor-pointer hover:text-content hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between px-2 min-h-[36px] rounded-lg text-sm font-bold text-dim cursor-pointer hover:text-content hover:bg-surface transition-colors"
           aria-expanded={showExperience}
         >
           <span className="flex items-center gap-1.5">
@@ -247,12 +250,12 @@ export function MarketplaceSidebar({
         {showExperience && (
           <div className="flex flex-col gap-2 pt-1 pl-1">
             {workExperience.map((job, idx) => (
-              <div key={idx} className="p-2.5 bg-surface/40 rounded-xl border border-edge/40 text-xs">
+              <div key={idx} className="p-2.5 bg-surface/40 rounded-xl border border-edge/40 text-sm">
                 <div className="flex items-center justify-between font-semibold text-content">
                   <span>{job.company}</span>
-                  <span className="text-xs text-accent">{job.year}</span>
+                  <span className="text-sm text-accent">{job.year}</span>
                 </div>
-                <div className="text-xs text-dim">{job.position}</div>
+                <div className="text-sm text-dim">{job.position}</div>
               </div>
             ))}
           </div>
@@ -263,7 +266,7 @@ export function MarketplaceSidebar({
       <div className="flex flex-col gap-2 pt-3 border-t border-edge/60">
         <button
           onClick={() => setShowAwards(!showAwards)}
-          className="w-full flex items-center justify-between px-2 min-h-[36px] rounded-lg text-xs font-bold text-dim uppercase tracking-wider cursor-pointer hover:text-content hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between px-2 min-h-[36px] rounded-lg text-sm font-bold text-dim cursor-pointer hover:text-content hover:bg-surface transition-colors"
           aria-expanded={showAwards}
         >
           <span className="flex items-center gap-1.5">
@@ -276,9 +279,9 @@ export function MarketplaceSidebar({
         {showAwards && (
           <div className="flex flex-col gap-2 pt-1 pl-1">
             {awards.map((award, idx) => (
-              <div key={idx} className="p-2.5 bg-surface/40 rounded-xl border border-edge/40 text-xs">
+              <div key={idx} className="p-2.5 bg-surface/40 rounded-xl border border-edge/40 text-sm">
                 <div className="font-semibold text-content">{award.title}</div>
-                <div className="text-xs text-dim">{award.organization} ({award.year})</div>
+                <div className="text-sm text-dim">{award.organization} ({award.year})</div>
               </div>
             ))}
           </div>
@@ -350,15 +353,16 @@ export function MarketplaceSidebar({
           />
           <aside className="relative ml-auto w-4/5 max-w-xs bg-canvas border-l border-edge p-5 h-full overflow-y-auto shadow-2xl z-10">
             <div className="flex items-center justify-between pb-3 border-b border-edge/60 mb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-content">ตัวกรอง &amp; ข้อมูล</span>
+              <span className="text-sm font-bold text-content">ตัวกรอง &amp; ข้อมูล</span>
               <button
                 onClick={onCloseMobile}
-                className="p-1.5 text-dim hover:text-content min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                className="p-1.5 text-dim hover:text-content min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
                 aria-label="ปิดตัวกรอง"
               >
                 <X size={18} />
               </button>
             </div>
+            {mobileControls && <div className="sm:hidden flex items-center justify-between gap-2 mb-5">{mobileControls}</div>}
             {sidebarContent}
           </aside>
         </div>

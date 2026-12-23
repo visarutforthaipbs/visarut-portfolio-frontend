@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Layout } from "@/components/layout";
+import { Layout, PageHeader } from "@/components/layout";
 import { usePortfolios } from "@/hooks/useWordPress";
-import { MarketplaceSearchBar } from "@/components/portfolio/MarketplaceSearchBar";
+import { MarketplaceSearchBar, SortAndView } from "@/components/portfolio/MarketplaceSearchBar";
 import { MarketplaceSidebar, ORGANIZATIONS } from "@/components/portfolio/MarketplaceSidebar";
 import { MarketplaceGrid } from "@/components/portfolio/MarketplaceGrid";
 import { MarketplaceQuickViewModal } from "@/components/portfolio/MarketplaceQuickViewModal";
+import { PhotoForAirLink } from "@/components/portfolio/PhotoForAirLink";
 import { matchOrganization } from "@/lib/portfolioOrganization";
 import type { PortfolioItem } from "@/types/portfolio";
 
@@ -29,7 +30,7 @@ export default function PortfolioClient({
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 18; // Larger page size for marketplace layout
+  const itemsPerPage = 12; // fills 2- and 3-column rows; keeps the phone page short
 
   const { portfolios, loading, error, hasLoaded, retry } = usePortfolios({ all: true });
   const sourcePortfolios = hasLoaded ? portfolios : initialPortfolios;
@@ -95,41 +96,23 @@ export default function PortfolioClient({
 
   return (
     <Layout>
-      {/* Header Banner */}
-      <section
-        className="bg-canvas py-12 md:py-16 border-b border-edge/60"
-        role="region"
-        aria-label="หัวข้อผลงาน"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span className="text-sm font-semibold text-accent mb-2 block">
-                คลังผลงาน
-              </span>
-              <h1 className="text-3xl md:text-5xl font-bold text-content tracking-tight">
-                คลังผลงานทั้งหมด
-              </h1>
-              <p className="text-sm md:text-base text-muted mt-2 max-w-xl">
-                สำรวจผลงานถ่ายภาพ วิดีโอ เว็บไซต์ และการสื่อสารข้อมูลเชิงภาพ (Data Storytelling) โดย วิศรุต แสนคำ
-              </p>
-            </div>
-
-            <div className="text-xs text-dim bg-surface/60 border border-edge px-3.5 py-2 rounded-xl self-start md:self-auto">
-              พบ <strong className="text-content">{filteredPortfolios.length}</strong> จากทั้งหมด{" "}
-              <strong className="text-content">{hasLoaded ? sourcePortfolios.length : initialTotal}</strong> ผลงาน
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        title="คลังผลงาน"
+        lead={
+          <>
+            ภาพถ่าย วิดีโอ เว็บไซต์ และการสื่อสารข้อมูลเชิงภาพ โดย วิศรุต แสนคำ{" "}
+            <span className="whitespace-nowrap">รวม {hasLoaded ? sourcePortfolios.length : initialTotal} ผลงาน</span>
+          </>
+        }
+      />
 
       {/* Main Marketplace Area */}
       <section
-        className="bg-canvas py-8 md:py-12 min-h-screen"
+        className="bg-canvas pb-12 md:pb-20 min-h-screen"
         role="region"
         aria-label="แคตตาล็อกผลงาน"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto px-5 md:px-6">
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Desktop & Mobile Filter Sidebar */}
             <MarketplaceSidebar
@@ -143,6 +126,7 @@ export default function PortfolioClient({
               categoryCounts={categoryCounts}
               isOpenMobile={isMobileSidebarOpen}
               onCloseMobile={() => setIsMobileSidebarOpen(false)}
+              mobileControls={<SortAndView sortBy={sortBy} onSortChange={(value) => { setSortBy(value); setCurrentPage(1); }} viewMode={viewMode} onViewModeChange={setViewMode} />}
             />
 
             {/* Main Content Stream */}
@@ -187,24 +171,26 @@ export default function PortfolioClient({
                   <button
                     onClick={() => setCurrentPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className="px-3.5 py-2 rounded-xl text-xs font-medium border border-edge bg-surface/50 text-content disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface transition-colors cursor-pointer"
+                    className="px-4 min-h-[44px] rounded-xl text-sm font-medium border border-edge bg-surface/50 text-content disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface transition-colors cursor-pointer"
                   >
                     ← ก่อนหน้า
                   </button>
 
-                  <span className="text-xs text-dim px-3">
+                  <span className="text-sm text-dim px-3">
                     หน้า {page} / {totalPages}
                   </span>
 
                   <button
                     onClick={() => setCurrentPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className="px-3.5 py-2 rounded-xl text-xs font-medium border border-edge bg-surface/50 text-content disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface transition-colors cursor-pointer"
+                    className="px-4 min-h-[44px] rounded-xl text-sm font-medium border border-edge bg-surface/50 text-content disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface transition-colors cursor-pointer"
                   >
                     ถัดไป →
                   </button>
                 </nav>
               )}
+
+              <PhotoForAirLink />
             </div>
           </div>
         </div>
