@@ -195,3 +195,49 @@ export function generateCreativeWorkSchema(work: {
     isPartOf: { "@id": `${siteConfig.url}/#website` },
   };
 }
+
+/** Structured data for hub/listing pages: the page node plus its breadcrumb trail. */
+export function generateHubPageSchema({
+  type,
+  path,
+  name,
+  description,
+  crumbs = [],
+  mainEntity,
+}: {
+  type: "CollectionPage" | "AboutPage" | "Blog";
+  path: string;
+  name: string;
+  description: string;
+  /** Trail between the home page and this page. */
+  crumbs?: { name: string; path: string }[];
+  mainEntity?: Record<string, unknown>;
+}) {
+  const url = `${siteConfig.url}${path}`;
+  const trail = [{ name: "หน้าหลัก", path: "" }, ...crumbs, { name, path }];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": type,
+        "@id": `${url}#page`,
+        url,
+        name,
+        description,
+        inLanguage: "th-TH",
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        ...(mainEntity ? { mainEntity } : { author: { "@id": `${siteConfig.url}/#person` } }),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: trail.map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: crumb.name,
+          item: `${siteConfig.url}${crumb.path}`,
+        })),
+      },
+    ],
+  };
+}

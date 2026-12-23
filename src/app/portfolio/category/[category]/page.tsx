@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Layout } from "@/components/layout";
 import { PORTFOLIO_CATEGORIES, PortfolioCategory, PortfolioItem } from "@/types/portfolio";
 import { WordPressAPI } from "@/lib/wordpress";
-import { generateSEO } from "@/lib/seo";
+import { generateSEO, generateHubPageSchema } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import { getCategoryCounts } from "@/lib/categoryCounts";
 import { PhotographyLayout } from "@/components/portfolio/layouts/PhotographyLayout";
 import { VideographyLayout } from "@/components/portfolio/layouts/VideographyLayout";
@@ -129,6 +130,15 @@ export default async function CategoryPage({
 
   return (
     <Layout>
+      <JsonLd
+        data={generateHubPageSchema({
+          type: "CollectionPage",
+          path: `/portfolio/category/${typedCategory}`,
+          name: `ผลงานหมวด${categoryName}`,
+          description: categoryDescription(typedCategory, categoryName),
+          crumbs: [{ name: "ผลงาน", path: "/portfolio" }],
+        })}
+      />
       <div className="flex justify-center w-full">
         <div className="max-w-5xl w-full py-16 md:py-20 px-5 md:px-6">
           <div className="flex flex-col gap-8 items-start w-full">
