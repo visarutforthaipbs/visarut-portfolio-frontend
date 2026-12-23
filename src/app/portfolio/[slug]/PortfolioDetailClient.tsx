@@ -4,12 +4,14 @@ import Link from "next/link";
 import { Layout } from "@/components/layout";
 import { PORTFOLIO_CATEGORIES, PortfolioItem } from "@/types/portfolio";
 import { PortfolioCaseStudy } from "@/components/portfolio/PortfolioCaseStudy";
+import { MarketplaceGrid } from "@/components/portfolio/MarketplaceGrid";
 import { preparePortfolioDetail } from "@/lib/portfolioDetailContent";
 import { usePortfolioBySlug } from "@/hooks/useWordPress";
 
 interface PortfolioDetailClientProps {
   slug: string;
   initialData?: PortfolioItem;
+  related?: PortfolioItem[];
 }
 
 const decodeEntities = (s: string) =>
@@ -24,11 +26,12 @@ const decodeEntities = (s: string) =>
     .replace(/&nbsp;/g, " ");
 
 const linkClass =
-  "inline-flex items-center min-h-[36px] px-2 rounded-lg text-sm text-dim hover:text-content hover:bg-surface transition-colors duration-150";
+  "inline-flex items-center min-h-[44px] px-2 -mx-2 rounded-lg text-sm text-dim hover:text-content hover:bg-surface transition-colors duration-150";
 
 export default function PortfolioDetailClient({
   slug,
   initialData,
+  related = [],
 }: PortfolioDetailClientProps) {
   const { portfolio, loading, error } = usePortfolioBySlug(slug, initialData);
 
@@ -69,11 +72,11 @@ export default function PortfolioDetailClient({
 
   const breadcrumb = (
     <nav aria-label="เส้นทางหน้า" className="flex items-center gap-1 text-sm text-dim">
-      <Link href="/portfolio" className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-md hover:text-content hover:bg-surface transition-colors duration-150">
+      <Link href="/portfolio" className="inline-flex items-center min-h-[44px] px-1.5 -ml-1.5 rounded-md hover:text-content hover:bg-surface transition-colors duration-150">
         ผลงาน
       </Link>
       <span aria-hidden="true">/</span>
-      <Link href={`/portfolio/category/${portfolio.category}`} className="inline-flex items-center min-h-[32px] px-1.5 rounded-md hover:text-content hover:bg-surface transition-colors duration-150">
+      <Link href={`/portfolio/category/${portfolio.category}`} className="inline-flex items-center min-h-[44px] px-1.5 rounded-md hover:text-content hover:bg-surface transition-colors duration-150">
         {categoryLabel}
       </Link>
     </nav>
@@ -87,6 +90,29 @@ export default function PortfolioDetailClient({
         detail={detail}
         breadcrumb={breadcrumb}
       />
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="bg-canvas border-t border-edge w-full">
+          <div className="max-w-6xl mx-auto px-5 md:px-6 py-10 md:py-14 flex flex-col gap-5">
+            <h2 id="related-title" className="text-xl md:text-2xl font-bold text-content tracking-tight">
+              ผลงานอื่นที่เกี่ยวข้อง
+            </h2>
+            <MarketplaceGrid items={related} viewMode="grid" prioritizeFirst={false} />
+          </div>
+        </section>
+      )}
+
+      <section aria-label="ติดต่องาน" className="bg-surface w-full">
+        <div className="max-w-6xl mx-auto px-5 md:px-6 py-8 md:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-lg md:text-xl font-bold text-content">สนใจงานลักษณะนี้</p>
+          <Link
+            href={`/contact?project=${encodeURIComponent(decodeEntities(portfolio.title.rendered))}`}
+            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-content text-canvas text-sm font-semibold hover:opacity-85 active:scale-[0.98] transition-[opacity,transform]"
+          >
+            ส่งข้อความติดต่องาน
+          </Link>
+        </div>
+      </section>
 
       <nav aria-label="ผลงานอื่น" className="bg-canvas border-t border-edge w-full">
         <div className="max-w-6xl mx-auto px-5 md:px-6 py-8 flex items-center justify-between gap-4">

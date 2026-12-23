@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PORTFOLIO_SEO_OVERRIDES } from "@/lib/seoOverrides";
-import { siteConfig, wpApiUrl } from "@/lib/config";
+import { CATEGORY_IDS, siteConfig, wpApiUrl } from "@/lib/config";
 import type { PortfolioItem, WordPressFeaturedMedia } from "@/types";
 import { getBlogPostImage, decodeHtmlEntities, wpUtcIso } from "@/utils";
 import PortfolioDetailClient from "./PortfolioDetailClient";
@@ -123,6 +123,32 @@ async function getFeaturedImage(mediaId: number): Promise<string | null> {
   return null;
 }
 
+/** Up to 3 projects to read next: same category first, topped up with the latest. */
+async function getRelated(portfolio: PortfolioItem): Promise<PortfolioItem[]> {
+  const load = async (params: string): Promise<PortfolioItem[]> => {
+    try {
+      const res = await fetch(wpApiUrl(siteConfig.api.wordpress.postsEndpoint, params), {
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) return [];
+      return (await res.json()).map((post: Parameters<typeof WordPressAPI.transformPortfolioPost>[0]) =>
+        WordPressAPI.transformPortfolioPost(post)
+      );
+    } catch {
+      return [];
+    }
+  };
+  const pick = new Map<number, PortfolioItem>();
+  const add = (items: PortfolioItem[]) =>
+    items.forEach((item) => {
+      if (item.id !== portfolio.id && pick.size < 3) pick.set(item.id, item);
+    });
+  add(await load(`portfolio_category=${CATEGORY_IDS[portfolio.category]}&per_page=4&_embed=true`));
+  if (pick.size < 3) add(await load("per_page=7&_embed=true"));
+  // Cards do not use the body, so keep it out of the page payload.
+  return [...pick.values()].map((item) => ({ ...item, content: { ...item.content, rendered: "" } }));
+}
+
 // Server-side metadata generation for SEO and social sharing
 /**
  * Prerender every known slug so the page's <title>/<meta description> land in
@@ -232,8 +258,11 @@ export default async function PortfolioDetailPage({
     notFound();
   }
 
-  const featuredImageUrl = await getFeaturedImage(portfolio.featured_media);
-  
+  const [featuredImageUrl, related] = await Promise.all([
+    getFeaturedImage(portfolio.featured_media),
+    getRelated(portfolio),
+  ]);
+
   const pageTitle = decodeHtmlEntities(portfolio.title.rendered);
   const description = buildDescription(portfolio, pageTitle);
 
@@ -281,7 +310,7 @@ export default async function PortfolioDetailPage({
     <>
       <JsonLd data={jsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <PortfolioDetailClient slug={slug} initialData={portfolio} />
+      <PortfolioDetailClient slug={slug} initialData={portfolio} related={related} />
     </>
   );
 }
