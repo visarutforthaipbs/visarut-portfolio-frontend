@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/config";
+import { localeAlternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "#PHOTOFORAIR - เปลี่ยนภาพเพื่ออากาศที่เท่ากัน",
@@ -59,9 +60,7 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: `${siteConfig.url}/personal-projects`,
-  },
+  alternates: localeAlternates("th", "/personal-projects"),
 };
 
 export default function PersonalProjectsLayout({

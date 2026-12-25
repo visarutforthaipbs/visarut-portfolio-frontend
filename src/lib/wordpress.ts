@@ -2,6 +2,7 @@ import axios from "axios";
 import { apiCache } from "./cache";
 import { CATEGORY_IDS, categoryIdToSlug } from "./config";
 import { formatDate } from "@/utils";
+import { formatDateEn, type Locale } from "@/lib/i18n";
 import type {
   WordPressPost,
   WordPressFeaturedMedia,
@@ -291,7 +292,8 @@ export class WordPressAPI {
   /**
    * Normalize any PortfolioItem into a unified, predictable StandardizedPortfolio model
    */
-  static normalizePortfolio(item: PortfolioItem): StandardizedPortfolio {
+  static normalizePortfolio(item: PortfolioItem, locale: Locale = "th"): StandardizedPortfolio {
+    const showDate = locale === "en" ? formatDateEn : formatDate;
     const acf = (item.acf || {}) as Record<string, unknown>;
 
     const getString = (key: string): string | undefined => {
@@ -304,7 +306,7 @@ export class WordPressAPI {
       getString("client_name") || getString("client") || getString("client_ngo");
     const rawProjectDate =
       getString("project_date") || getString("date") || item.date;
-    const projectDate = formatDate(rawProjectDate);
+    const projectDate = showDate(rawProjectDate || "");
     const description =
       getString("project_description") ||
       getString("photo_description") ||
@@ -375,7 +377,7 @@ export class WordPressAPI {
           ? item.title
           : item.title?.rendered || "",
       category: item.category,
-      date: projectDate || formatDate(item.date),
+      date: projectDate || showDate(item.date || ""),
       meta: {
         clientName,
         projectDate,

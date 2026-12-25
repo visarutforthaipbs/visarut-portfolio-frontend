@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { CoverMedia } from "./CoverMedia";
 import { Eye, Calendar, ChevronRight } from "lucide-react";
-import { PORTFOLIO_CATEGORIES } from "@/types/portfolio";
+import { useLocale } from "@/hooks/useLocale";
+import { categoryLabel as labelFor } from "@/lib/i18n";
 import type { PortfolioItem, ImageMedia } from "@/types/portfolio";
 import { WordPressAPI } from "@/lib/wordpress";
 
@@ -24,6 +25,7 @@ export function MarketplaceGrid({
   isLoading = false,
   prioritizeFirst = true,
 }: MarketplaceGridProps) {
+  const { locale, t, p } = useLocale();
   const handleCardClick = (e: React.MouseEvent, item: PortfolioItem) => {
     if (!onQuickView) return;
     // Allow opening in new tab via middle-click or modifier keys
@@ -94,7 +96,7 @@ export function MarketplaceGrid({
   if (items.length === 0) {
     return (
       <div className="w-full text-center py-16 bg-surface/30 rounded-2xl border border-edge/60">
-        <p className="text-sm text-dim">ไม่พบผลงานที่ตรงกับตัวกรองที่เลือก</p>
+        <p className="text-sm text-dim">{t("ไม่พบผลงานที่ตรงกับตัวกรองที่เลือก", "No projects match these filters")}</p>
       </div>
     );
   }
@@ -103,16 +105,16 @@ export function MarketplaceGrid({
     return (
       <div className="flex flex-col gap-3.5 w-full">
         {items.map((item, index) => {
-          const normalized = WordPressAPI.normalizePortfolio(item);
+          const normalized = WordPressAPI.normalizePortfolio(item, locale);
           const categoryLabel =
-            PORTFOLIO_CATEGORIES[item.category] || item.category;
+            labelFor(item.category, locale);
           const cleanTitle = getCleanTitle(item.title);
           const cleanExcerpt = getCleanExcerpt(normalized.meta.description || item.excerpt);
 
           return (
             <Link
               key={item.id}
-              href={`/portfolio/${item.slug}`}
+              href={p(`/portfolio/${item.slug}`)}
               onClick={(e) => handleCardClick(e, item)}
               className="group relative bg-surface/40 hover:bg-surface/90 border border-edge/60 hover:border-accent/40 rounded-2xl p-3 sm:p-4 flex flex-row items-center justify-between gap-3 sm:gap-4 transition-[background-color,border-color] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
@@ -141,7 +143,7 @@ export function MarketplaceGrid({
                     )}
                     {item.date && (
                       <span className="text-sm text-dim shrink-0">
-                        • {new Date(item.date).getFullYear() + 543}
+                        • {new Date(item.date).getFullYear() + (locale === "th" ? 543 : 0)}
                       </span>
                     )}
                   </div>
@@ -160,7 +162,7 @@ export function MarketplaceGrid({
               <div className="shrink-0 flex items-center">
                 <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-canvas group-hover:bg-brand group-hover:text-on-brand border border-edge group-hover:border-accent rounded-xl text-sm font-semibold text-content transition-all">
                   <Eye size={14} />
-                  <span>ดูรายละเอียด</span>
+                  <span>{t("ดูรายละเอียด", "View details")}</span>
                 </div>
                 <div className="sm:hidden p-1 text-dim group-hover:text-accent group-hover:translate-x-0.5 transition-all">
                   <ChevronRight size={18} />
@@ -176,16 +178,16 @@ export function MarketplaceGrid({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
       {items.map((item, index) => {
-        const normalized = WordPressAPI.normalizePortfolio(item);
+        const normalized = WordPressAPI.normalizePortfolio(item, locale);
         const categoryLabel =
-          PORTFOLIO_CATEGORIES[item.category] || item.category;
+          labelFor(item.category, locale);
         const cleanTitle = getCleanTitle(item.title);
         const cleanExcerpt = getCleanExcerpt(normalized.meta.description || item.excerpt);
 
         return (
           <Link
             key={item.id}
-            href={`/portfolio/${item.slug}`}
+            href={p(`/portfolio/${item.slug}`)}
             onClick={(e) => handleCardClick(e, item)}
             className="group relative bg-surface/40 hover:bg-surface/90 border border-edge/60 hover:border-accent/40 rounded-2xl overflow-hidden flex flex-col justify-between transition-[background-color,border-color,box-shadow] duration-200 hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
           >
@@ -214,7 +216,7 @@ export function MarketplaceGrid({
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                 <span className="px-4 py-2 bg-white text-black text-sm font-semibold rounded-full shadow-lg flex items-center gap-1.5 transform group-hover:scale-105 transition-transform">
                   <Eye size={14} />
-                  <span>ดูรายละเอียดผลงาน</span>
+                  <span>{t("ดูรายละเอียดผลงาน", "View project")}</span>
                 </span>
               </div>
             </div>

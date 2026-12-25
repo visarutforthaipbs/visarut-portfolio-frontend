@@ -31,6 +31,9 @@ import {
 } from "lucide-react";
 import { PORTFOLIO_CATEGORIES } from "@/types/portfolio";
 import { workExperience, awards } from "@/constants/data";
+import { awardsEn, workExperienceEn } from "@/constants/data.en";
+import { useLocale } from "@/hooks/useLocale";
+import { categoryLabel } from "@/lib/i18n";
 
 interface MarketplaceSidebarProps {
   selectedCategory: string;
@@ -65,13 +68,13 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ size?: number; classN
 };
 
 export const ORGANIZATIONS = [
-  { id: "all", label: "ทุกองค์กร / โครงการ" },
-  { id: "thai-pbs", label: "ไทยพีบีเอส (Thai PBS)" },
-  { id: "greenpeace", label: "กรีนพีซ (Greenpeace)" },
-  { id: "realframe", label: "Realframe" },
-  { id: "lanna", label: "โครงการล้านนา (Lanna Project)" },
-  { id: "nation", label: "หนังสือพิมพ์เดอะเนชั่น (The Nation)" },
-  { id: "ngo", label: "ภาคประชาสังคม / มูลนิธิ (NGOs)" },
+  { id: "all", label: "ทุกองค์กร / โครงการ", labelEn: "All organisations / projects" },
+  { id: "thai-pbs", label: "ไทยพีบีเอส (Thai PBS)", labelEn: "Thai PBS" },
+  { id: "greenpeace", label: "กรีนพีซ (Greenpeace)", labelEn: "Greenpeace" },
+  { id: "realframe", label: "Realframe", labelEn: "Realframe" },
+  { id: "lanna", label: "โครงการล้านนา (Lanna Project)", labelEn: "Lanna Project" },
+  { id: "nation", label: "หนังสือพิมพ์เดอะเนชั่น (The Nation)", labelEn: "The Nation newspaper" },
+  { id: "ngo", label: "ภาคประชาสังคม / มูลนิธิ (NGOs)", labelEn: "Civil society / foundations (NGOs)" },
 ];
 
 export function MarketplaceSidebar({
@@ -86,6 +89,9 @@ export function MarketplaceSidebar({
   onOpenContactModal,
   mobileControls,
 }: MarketplaceSidebarProps) {
+  const { locale, t } = useLocale();
+  const jobs = locale === "en" ? workExperienceEn : workExperience;
+  const prizes = locale === "en" ? awardsEn : awards;
   const [showExperience, setShowExperience] = useState(false);
   const [showAwards, setShowAwards] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -93,10 +99,10 @@ export function MarketplaceSidebar({
   closeMobileRef.current = onCloseMobile;
 
   const categoriesList = [
-    { key: "all", label: "ผลงานทั้งหมด", icon: Sparkles },
-    ...Object.entries(PORTFOLIO_CATEGORIES).map(([key, label]) => ({
+    { key: "all", label: t("ผลงานทั้งหมด", "All work"), icon: Sparkles },
+    ...Object.entries(PORTFOLIO_CATEGORIES).map(([key]) => ({
       key,
-      label,
+      label: categoryLabel(key, locale),
       icon: CATEGORY_ICONS[key] || Tag,
     })),
   ];
@@ -109,7 +115,7 @@ export function MarketplaceSidebar({
           <div className="w-10 h-10 rounded-full overflow-hidden border border-accent/40 bg-surface shrink-0">
             <img
               src="/image/visarut-sankham-2026-256.webp"
-              alt="วิศรุต แสนคำ"
+              alt={t("วิศรุต แสนคำ", "Visarut Sankham")}
               className="w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = "/placeholder-image.svg";
@@ -117,8 +123,8 @@ export function MarketplaceSidebar({
             />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-content leading-tight">วิศรุต แสนคำ</h3>
-            <span className="text-sm text-accent font-semibold">ผู้ผลิตสื่ออิสระ</span>
+            <h3 className="text-sm font-bold text-content leading-tight">{t("วิศรุต แสนคำ", "Visarut Sankham")}</h3>
+            <span className="text-sm text-accent font-semibold">{t("ผู้ผลิตสื่ออิสระ", "Independent media producer")}</span>
           </div>
         </div>
 
@@ -129,14 +135,14 @@ export function MarketplaceSidebar({
             className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 bg-canvas hover:bg-surface border border-edge rounded-xl text-sm font-semibold text-content transition-colors min-h-[38px]"
           >
             <Mail size={13} className="text-accent" />
-            <span>อีเมล</span>
+            <span>{t("อีเมล", "Email")}</span>
           </a>
           <a
             href="tel:+66627283058"
             className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 bg-canvas hover:bg-surface border border-edge rounded-xl text-sm font-semibold text-content transition-colors min-h-[38px]"
           >
             <Phone size={13} className="text-accent" />
-            <span>โทรศัพท์</span>
+            <span>{t("โทรศัพท์", "Phone")}</span>
           </a>
         </div>
 
@@ -147,7 +153,7 @@ export function MarketplaceSidebar({
             className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-content text-canvas font-semibold rounded-full text-sm hover:opacity-85 active:scale-[0.98] transition-[opacity,transform] cursor-pointer min-h-[40px]"
           >
             <Send size={13} className="text-accent" />
-            <span>ส่งข้อความติดต่องาน</span>
+            <span>{t("ส่งข้อความติดต่องาน", "Send a message")}</span>
           </button>
         )}
       </div>
@@ -155,7 +161,7 @@ export function MarketplaceSidebar({
       {/* ── 2. CATEGORY NAVIGATION ── */}
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-bold text-dim px-2">
-          หมวดหมู่ผลงาน
+          {t("หมวดหมู่ผลงาน", "Categories")}
         </span>
 
         {categoriesList.map((cat) => {
@@ -198,7 +204,7 @@ export function MarketplaceSidebar({
       <div className="flex flex-col gap-2 pt-3 border-t border-edge/60">
         <span className="text-sm font-bold text-dim px-2 flex items-center gap-1.5">
           <Building2 size={13} />
-          <span>องค์กร / โครงการ</span>
+          <span>{t("องค์กร / โครงการ", "Organisations / projects")}</span>
         </span>
         <div className="flex flex-col gap-1">
           {ORGANIZATIONS.map((org) => {
@@ -218,7 +224,7 @@ export function MarketplaceSidebar({
                     : "text-muted hover:text-content hover:bg-surface/50"
                 }`}
               >
-                <span>{org.label}</span>
+                <span>{t(org.label, org.labelEn)}</span>
                 <div className="flex items-center gap-1.5">
                   {count !== undefined && count > 0 && (
                     <span className="text-sm px-1.5 py-0.5 rounded-full bg-surface text-dim">
@@ -242,14 +248,14 @@ export function MarketplaceSidebar({
         >
           <span className="flex items-center gap-1.5">
             <Briefcase size={13} />
-            <span>ประวัติการทำงาน</span>
+            <span>{t("ประวัติการทำงาน", "Work experience")}</span>
           </span>
           {showExperience ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
 
         {showExperience && (
           <div className="flex flex-col gap-2 pt-1 pl-1">
-            {workExperience.map((job, idx) => (
+            {jobs.map((job, idx) => (
               <div key={idx} className="p-2.5 bg-surface/40 rounded-xl border border-edge/40 text-sm">
                 <div className="flex items-center justify-between font-semibold text-content">
                   <span>{job.company}</span>
@@ -271,14 +277,14 @@ export function MarketplaceSidebar({
         >
           <span className="flex items-center gap-1.5">
             <Award size={13} />
-            <span>รางวัล</span>
+            <span>{t("รางวัล", "Awards")}</span>
           </span>
           {showAwards ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
 
         {showAwards && (
           <div className="flex flex-col gap-2 pt-1 pl-1">
-            {awards.map((award, idx) => (
+            {prizes.map((award, idx) => (
               <div key={idx} className="p-2.5 bg-surface/40 rounded-xl border border-edge/40 text-sm">
                 <div className="font-semibold text-content">{award.title}</div>
                 <div className="text-sm text-dim">{award.organization} ({award.year})</div>
@@ -344,7 +350,7 @@ export function MarketplaceSidebar({
           className="fixed inset-0 z-50 lg:hidden flex"
           role="dialog"
           aria-modal="true"
-          aria-label="ตัวกรองและข้อมูล"
+          aria-label={t("ตัวกรองและข้อมูล", "Filters and information")}
         >
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
@@ -353,11 +359,11 @@ export function MarketplaceSidebar({
           />
           <aside className="relative ml-auto w-4/5 max-w-xs bg-canvas border-l border-edge p-5 h-full overflow-y-auto shadow-2xl z-10">
             <div className="flex items-center justify-between pb-3 border-b border-edge/60 mb-4">
-              <span className="text-sm font-bold text-content">ตัวกรอง &amp; ข้อมูล</span>
+              <span className="text-sm font-bold text-content">{t("ตัวกรอง & ข้อมูล", "Filters & information")}</span>
               <button
                 onClick={onCloseMobile}
                 className="p-1.5 text-dim hover:text-content min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
-                aria-label="ปิดตัวกรอง"
+                aria-label={t("ปิดตัวกรอง", "Close filters")}
               >
                 <X size={18} />
               </button>

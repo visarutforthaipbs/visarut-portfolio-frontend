@@ -1,3 +1,5 @@
+import { translator, type Locale } from "@/lib/i18n";
+
 interface ExperienceItemProps {
     year: string;
     company: string;
@@ -5,6 +7,7 @@ interface ExperienceItemProps {
     description: string;
     responsibilities: string[];
     current: boolean;
+    locale?: Locale;
 }
 
 export function ExperienceItem({
@@ -14,7 +17,9 @@ export function ExperienceItem({
     description,
     responsibilities,
     current,
+    locale = "th",
 }: ExperienceItemProps) {
+    const t = translator(locale);
     return (
         <div className="bg-surface p-6 rounded-lg border border-edge">
             <div className="flex flex-col gap-4">
@@ -26,7 +31,7 @@ export function ExperienceItem({
                             </span>
                             {current && (
                                 <span className="bg-brand-dim text-accent-on-tint px-2 py-0.5 rounded-full text-xs">
-                                    ปัจจุบัน
+                                    {t("ปัจจุบัน", "Current")}
                                 </span>
                             )}
                         </div>
@@ -47,7 +52,7 @@ export function ExperienceItem({
                 {/* Responsibilities */}
                 <div>
                     <p className="text-sm font-semibold text-content mb-2">
-                        หน้าที่ความรับผิดชอบ:
+                        {t("หน้าที่ความรับผิดชอบ:", "Responsibilities:")}
                     </p>
                     <div className="flex flex-col gap-1">
                         {responsibilities.map((responsibility, idx) => (
