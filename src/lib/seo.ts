@@ -92,7 +92,7 @@ export function generatePersonSchema() {
     name: siteConfig.authorTh,
     alternateName: siteConfig.author,
     url: siteConfig.url,
-    image: `${siteConfig.url}/image/social-thumbnail.jpg`,
+    image: `${siteConfig.url}/image/visarut-sankham-2026.jpg`,
     sameAs: [
       siteConfig.social.facebook,
       siteConfig.social.instagram,
