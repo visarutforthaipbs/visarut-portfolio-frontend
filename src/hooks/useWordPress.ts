@@ -12,6 +12,8 @@ export function usePortfolios(params?: {
   categories?: string;
   search?: string;
   all?: boolean;
+  /** false = do not fetch (the caller already has everything). */
+  enabled?: boolean;
 }) {
   const [portfolios, setPortfolios] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,6 +27,10 @@ export function usePortfolios(params?: {
   const paramsKey = JSON.stringify(params);
 
   useEffect(() => {
+    if (params?.enabled === false) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     const fetchPortfolios = async () => {
       try {

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { X, Send, CheckCircle2, Mail, Phone } from "lucide-react";
 import { fieldInputClass, fieldLabelClass } from "@/components/ui/formStyles";
 import { createContactMailto, submitContactForm } from "@/lib/contact";
+import { useLocale } from "@/hooks/useLocale";
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface ContactModalProps {
 }
 
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
+  const { locale, t } = useLocale();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -64,7 +66,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     setErrorMessage("");
 
     try {
-      await submitContactForm(formData);
+      await submitContactForm(formData, locale);
       setSubmitStatus("success");
       setFormData({ name: "", email: "", subject: "", message: "", website: "" });
       setTimeout(() => {
@@ -74,7 +76,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     } catch (error) {
       setSubmitStatus("error");
       setErrorMessage(
-        error instanceof Error ? error.message : "ไม่สามารถส่งข้อความได้ในขณะนี้"
+        error instanceof Error ? error.message : t("ไม่สามารถส่งข้อความได้ในขณะนี้", "The message could not be sent right now")
       );
     } finally {
       setIsSubmitting(false);
@@ -98,13 +100,13 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
       <div className="relative w-full max-w-lg bg-canvas border border-edge rounded-3xl shadow-2xl overflow-hidden z-10 my-auto p-6 md:p-8 flex flex-col gap-6">
         <div className="flex items-center justify-between pb-3 border-b border-edge/60">
           <div>
-            <h3 id="contact-modal-title" className="text-lg font-bold text-content leading-tight">ติดต่องาน &amp; สอบถาม</h3>
-            <span className="text-sm text-muted">วิศรุต แสนคำ • Visual Storyteller &amp; Producer</span>
+            <h3 id="contact-modal-title" className="text-lg font-bold text-content leading-tight">{t("ติดต่องาน & สอบถาม", "Contact about work")}</h3>
+            <span className="text-sm text-muted">{t("วิศรุต แสนคำ", "Visarut Sankham")} • Visual Storyteller &amp; Producer</span>
           </div>
           <button
             onClick={onClose}
             className="p-2.5 min-h-[44px] min-w-[44px] text-dim hover:text-content hover:bg-surface rounded-full transition-colors flex items-center justify-center"
-            aria-label="ปิดหน้าต่างติดต่อ"
+            aria-label={t("ปิดหน้าต่างติดต่อ", "Close contact window")}
           >
             <X size={18} />
           </button>
@@ -115,15 +117,15 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             <div className="p-3 bg-green-500/10 text-accent rounded-full">
               <CheckCircle2 size={32} />
             </div>
-            <h4 className="text-base font-bold text-content">ส่งข้อความสำเร็จ!</h4>
+            <h4 className="text-base font-bold text-content">{t("ส่งข้อความสำเร็จ!", "Message sent")}</h4>
             <p className="text-sm text-muted max-w-xs">
-              ขอบคุณที่สนใจร่วมงาน เราจะติดต่อกลับทางอีเมลของคุณโดยเร็วที่สุด
+              {t("ขอบคุณที่สนใจร่วมงาน เราจะติดต่อกลับทางอีเมลของคุณโดยเร็วที่สุด", "Thank you for your interest in working together. I will reply by email as soon as I can.")}
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="absolute -left-[9999px]" aria-hidden="true">
-              <label htmlFor="contact-website">เว็บไซต์</label>
+              <label htmlFor="contact-website">{t("เว็บไซต์", "Website")}</label>
               <input
                 id="contact-website"
                 name="website"
@@ -138,29 +140,29 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               <div className="rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger" role="alert" aria-live="assertive">
                 <p>{errorMessage}</p>
                 <a
-                  href={createContactMailto(formData)}
+                  href={createContactMailto(formData, locale)}
                   className="mt-1 inline-block font-semibold underline underline-offset-2"
                 >
-                  เปิดแอปอีเมลเพื่อส่งโดยตรง
+                  {t("เปิดแอปอีเมลเพื่อส่งโดยตรง", "Open your email app to send it directly")}
                 </a>
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="contact-name" className={fieldLabelClass}>ชื่อ / องค์กร</label>
+                <label htmlFor="contact-name" className={fieldLabelClass}>{t("ชื่อ / องค์กร", "Name / organisation")}</label>
                 <input
                   id="contact-name"
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="ชื่อ-นามสกุล หรือ หน่วยงาน"
+                  placeholder={t("ชื่อ-นามสกุล หรือ หน่วยงาน", "Your full name or organisation")}
                   className={fieldInputClass}
                 />
               </div>
               <div>
-                <label htmlFor="contact-email" className={fieldLabelClass}>อีเมล</label>
+                <label htmlFor="contact-email" className={fieldLabelClass}>{t("อีเมล", "Email")}</label>
                 <input
                   id="contact-email"
                   type="email"
@@ -174,27 +176,27 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             </div>
 
             <div>
-              <label htmlFor="contact-subject" className={fieldLabelClass}>หัวข้อ</label>
+              <label htmlFor="contact-subject" className={fieldLabelClass}>{t("หัวข้อ", "Subject")}</label>
               <input
                 id="contact-subject"
                 type="text"
                 required
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                placeholder="เช่น ถ่ายภาพ / พัฒนาเว็บ / ผลิตวิดีโอ"
+                placeholder={t("เช่น ถ่ายภาพ / พัฒนาเว็บ / ผลิตวิดีโอ", "e.g. photography / web development / video")}
                 className={fieldInputClass}
               />
             </div>
 
             <div>
-              <label htmlFor="contact-message" className={fieldLabelClass}>รายละเอียดข้อความ</label>
+              <label htmlFor="contact-message" className={fieldLabelClass}>{t("รายละเอียดข้อความ", "Message")}</label>
               <textarea
                 id="contact-message"
                 rows={4}
                 required
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                placeholder="ข้อความหรือรายละเอียดโครงการที่ต้องการหารือ..."
+                placeholder={t("ข้อความหรือรายละเอียดโครงการที่ต้องการหารือ...", "Your message, or details of the project you want to discuss...")}
                 className={`${fieldInputClass} resize-y`}
               />
             </div>
@@ -205,7 +207,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               className="w-full py-3 px-4 bg-content text-canvas font-semibold rounded-full min-h-[44px] text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 mt-1"
             >
               <Send size={14} />
-              <span>{isSubmitting ? "กำลังส่งข้อความ..." : "ส่งข้อความ"}</span>
+              <span>{isSubmitting ? t("กำลังส่งข้อความ...", "Sending...") : t("ส่งข้อความ", "Send message")}</span>
             </button>
           </form>
         )}

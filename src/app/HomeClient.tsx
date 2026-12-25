@@ -9,6 +9,7 @@ import { MarketplaceQuickViewModal } from "@/components/portfolio/MarketplaceQui
 import { ContactModal } from "@/components/portfolio/ContactModal";
 import { JsonLd } from "@/components/JsonLd";
 import { siteConfig } from "@/lib/config";
+import { useLocale } from "@/hooks/useLocale";
 import type { PortfolioItem } from "@/types/portfolio";
 
 interface HomeClientProps {
@@ -18,6 +19,7 @@ interface HomeClientProps {
 const LATEST_COUNT = 9;
 
 export default function HomeClient({ portfolios }: HomeClientProps) {
+  const { locale, t, p } = useLocale();
   const [activeQuickView, setActiveQuickView] = useState<PortfolioItem | null>(null);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
@@ -68,7 +70,7 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
 
   return (
     <Layout>
-      <JsonLd items={portfolios} />
+      <JsonLd items={portfolios} locale={locale} />
 
       {/* ── Identity: who, what, one action ── */}
       <section
@@ -79,7 +81,7 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
           <div className="flex flex-col sm:flex-row gap-5 sm:gap-7 items-start">
             <img
               src="/image/visarut-sankham-2026-256.webp"
-              alt="ภาพถ่าย วิศรุต แสนคำ"
+              alt={t("ภาพถ่าย วิศรุต แสนคำ", "Portrait of Visarut Sankham")}
               width={80}
               height={80}
               className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover border border-edge bg-surface shrink-0"
@@ -93,10 +95,10 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
                   id="home-title"
                   className="text-3xl md:text-5xl font-bold text-content tracking-tight leading-[1.15]"
                 >
-                  วิศรุต แสนคำ
+                  {t("วิศรุต แสนคำ", "Visarut Sankham")}
                 </h1>
                 <p className="text-base md:text-lg font-semibold text-accent">
-                  ผู้ผลิตสื่ออิสระ · เชียงใหม่
+                  {t("ผู้ผลิตสื่ออิสระ · เชียงใหม่", "Independent media producer · Chiang Mai, Thailand")}
                 </p>
               </div>
 
@@ -107,13 +109,13 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full bg-content text-canvas text-sm font-semibold hover:opacity-85 active:scale-[0.98] transition-[opacity,transform] cursor-pointer"
                 >
                   <Send size={15} aria-hidden="true" />
-                  <span>ส่งข้อความติดต่องาน</span>
+                  <span>{t("ส่งข้อความติดต่องาน", "Send a message")}</span>
                 </button>
                 <Link
-                  href="/portfolio"
+                  href={p("/portfolio")}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full bg-canvas border border-edge text-sm font-semibold text-content hover:bg-surface active:scale-[0.98] transition-[background-color,transform]"
                 >
-                  <span>ดูผลงานทั้งหมด{total > 0 ? ` (${total})` : ""}</span>
+                  <span>{t("ดูผลงานทั้งหมด", "See all work")}{total > 0 ? ` (${total})` : ""}</span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
@@ -147,13 +149,13 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
           <section aria-labelledby="latest-title" className="flex flex-col gap-4">
             <div className="flex items-end justify-between gap-4">
               <h2 id="latest-title" className="text-xl md:text-2xl font-bold text-content tracking-tight">
-                ผลงานล่าสุด
+                {t("ผลงานล่าสุด", "Latest work")}
               </h2>
               <Link
-                href="/portfolio"
+                href={p("/portfolio")}
                 className="hidden sm:inline-flex items-center gap-1 min-h-[36px] px-2 -mr-2 rounded-lg text-sm font-semibold text-accent hover:bg-surface transition-colors"
               >
-                <span>ดูทั้งหมด</span>
+                <span>{t("ดูทั้งหมด", "See all")}</span>
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
@@ -162,18 +164,18 @@ export default function HomeClient({ portfolios }: HomeClientProps) {
               <MarketplaceGrid items={latest} viewMode="grid" onQuickView={openQuickView} />
             ) : (
               <div className="w-full text-center py-16 bg-surface/30 rounded-2xl border border-edge/60 flex flex-col items-center gap-3">
-                <p className="text-sm text-muted">โหลดรายการผลงานไม่สำเร็จในขณะนี้</p>
-                <Link href="/portfolio" className="inline-flex items-center min-h-[44px] px-4 rounded-xl border border-edge text-sm font-semibold text-content hover:bg-surface">
-                  เปิดคลังผลงาน
+                <p className="text-sm text-muted">{t("โหลดรายการผลงานไม่สำเร็จในขณะนี้", "The list of work could not be loaded right now")}</p>
+                <Link href={p("/portfolio")} className="inline-flex items-center min-h-[44px] px-4 rounded-xl border border-edge text-sm font-semibold text-content hover:bg-surface">
+                  {t("เปิดคลังผลงาน", "Open the work page")}
                 </Link>
               </div>
             )}
 
             <Link
-              href="/portfolio"
+              href={p("/portfolio")}
               className="sm:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full bg-canvas border border-edge text-sm font-semibold text-content hover:bg-surface transition-colors"
             >
-              <span>ดูผลงานทั้งหมด{total > 0 ? ` (${total})` : ""}</span>
+              <span>{t("ดูผลงานทั้งหมด", "See all work")}{total > 0 ? ` (${total})` : ""}</span>
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </section>

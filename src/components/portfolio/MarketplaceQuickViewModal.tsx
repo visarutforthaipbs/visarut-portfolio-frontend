@@ -21,7 +21,8 @@ import {
   ArrowRight,
   MessageSquare,
 } from "lucide-react";
-import { PORTFOLIO_CATEGORIES } from "@/types/portfolio";
+import { useLocale } from "@/hooks/useLocale";
+import { categoryLabel as labelFor } from "@/lib/i18n";
 import type { PortfolioItem, ImageMedia } from "@/types/portfolio";
 import { WordPressAPI } from "@/lib/wordpress";
 import { sanitizeHtml } from "@/lib/sanitize";
@@ -78,8 +79,8 @@ function cleanRightPanelContent(html: string, title: string): string {
 
   // Strip legacy plain-text label blocks like "ลูกค้า\nกรีนพีซ...", "งานที่ทำ\nภาพถ่าย"
   cleaned = cleaned
-    .replace(/<p[^>]*>\s*(?:ลูกค้า|งานที่ทำ|หมวดหมู่|ประเภทงาน)\s*<\/p>\s*<p[^>]*>[\s\S]*?<\/p>/gi, "")
-    .replace(/(?:ลูกค้า|งานที่ทำ|หมวดหมู่|ประเภทงาน)\s*<br\s*\/?>\s*[^<]*/gi, "");
+    .replace(/<p[^>]*>\s*(?:ลูกค้า|งานที่ทำ|หมวดหมู่|ประเภทงาน|Client|Work done)\s*<\/p>\s*<p[^>]*>[\s\S]*?<\/p>/gi, "")
+    .replace(/(?:ลูกค้า|งานที่ทำ|หมวดหมู่|ประเภทงาน|Client|Work done)\s*<br\s*\/?>\s*[^<]*/gi, "");
 
   // Remove paragraph if text equals title
   const cleanTitleStr = title.trim().toLowerCase();
@@ -98,6 +99,7 @@ export function MarketplaceQuickViewModal({
   portfolio,
   onClose,
 }: MarketplaceQuickViewModalProps) {
+  const { locale, t, p } = useLocale();
   // 1. All hooks MUST be defined at the top unconditionally (React Rules of Hooks)
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -107,8 +109,8 @@ export function MarketplaceQuickViewModal({
 
   // Prepare data safely for hooks without early returns
   const normalized = useMemo(
-    () => (portfolio ? WordPressAPI.normalizePortfolio(portfolio) : null),
-    [portfolio]
+    () => (portfolio ? WordPressAPI.normalizePortfolio(portfolio, locale) : null),
+    [portfolio, locale]
   );
   const embeddedImages = useMemo(
     () => (portfolio ? extractImageUrlsFromHtml(portfolio.content?.rendered || "") : []),
@@ -224,19 +226,19 @@ export function MarketplaceQuickViewModal({
   if (!portfolio || !normalized) return null;
 
   const categoryLabel =
-    PORTFOLIO_CATEGORIES[normalized.category] || normalized.category;
+    labelFor(normalized.category, locale);
 
   const externalLink = normalized.meta.externalUrl;
   const clientName = normalized.meta.clientName;
 
   // Handle Share / Copy Link
   const handleShare = async () => {
-    const shareUrl = new URL(`/portfolio/${portfolio.slug}`, window.location.origin).href;
+    const shareUrl = new URL(p(`/portfolio/${portfolio.slug}`), window.location.origin).href;
     if (navigator.share) {
       try {
         await navigator.share({
           title: cleanTitle,
-          text: `ผลงาน: ${cleanTitle} โดย วิศรุต แสนคำ`,
+          text: t(`ผลงาน: ${cleanTitle} โดย วิศรุต แสนคำ`, `${cleanTitle}, by Visarut Sankham`),
           url: shareUrl,
         });
         return;
@@ -303,17 +305,17 @@ export function MarketplaceQuickViewModal({
             <button
               onClick={handleShare}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-surface hover:bg-surface-hover border border-edge rounded-xl text-xs font-semibold text-content transition-colors cursor-pointer min-h-[38px]"
-              title="แชร์ หรือ คัดลอกลิงก์ผลงานนี้"
+              title={t("แชร์ หรือ คัดลอกลิงก์ผลงานนี้", "Share or copy a link to this project")}
             >
               {copied ? (
                 <>
                   <Check size={14} className="text-accent" />
-                  <span className="text-accent text-xs">คัดลอกลิงก์แล้ว!</span>
+                  <span className="text-accent text-xs">{t("คัดลอกลิงก์แล้ว!", "Link copied")}</span>
                 </>
               ) : (
                 <>
                   <Share2 size={14} className="text-accent" />
-                  <span className="hidden sm:inline text-xs">แชร์ลิงก์</span>
+                  <span className="hidden sm:inline text-xs">{t("แชร์ลิงก์", "Share link")}</span>
                 </>
               )}
             </button>
@@ -323,7 +325,7 @@ export function MarketplaceQuickViewModal({
               ref={closeButtonRef}
               onClick={onClose}
               className="p-2 sm:p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center text-dim hover:text-content hover:bg-surface rounded-full transition-colors cursor-pointer shrink-0"
-              aria-label="ปิดหน้าต่าง"
+              aria-label={t("ปิดหน้าต่าง", "Close window")}
             >
               <X size={20} />
             </button>
@@ -361,7 +363,7 @@ export function MarketplaceQuickViewModal({
                       )
                     }
                     className="absolute z-20 left-2 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/70 text-white hover:bg-black transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                    aria-label="ภาพก่อนหน้า"
+                    aria-label={t("ภาพก่อนหน้า", "Previous image")}
                   >
                     <ChevronLeft size={20} />
                   </button>
@@ -372,7 +374,7 @@ export function MarketplaceQuickViewModal({
                       )
                     }
                     className="absolute z-20 right-2 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/70 text-white hover:bg-black transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                    aria-label="ภาพถัดไป"
+                    aria-label={t("ภาพถัดไป", "Next image")}
                   >
                     <ChevronRight size={20} />
                   </button>
@@ -395,7 +397,7 @@ export function MarketplaceQuickViewModal({
                   >
                     <img
                       src={imgUrl}
-                      alt={`ภาพที่ ${idx + 1}`}
+                      alt={t(`ภาพที่ ${idx + 1}`, `Image ${idx + 1}`)}
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -406,17 +408,17 @@ export function MarketplaceQuickViewModal({
             {/* Action buttons bar */}
             <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full">
               <Link
-                href={`/contact?project=${encodeURIComponent(cleanTitle)}`}
+                href={p(`/contact?project=${encodeURIComponent(cleanTitle)}`)}
                 className="w-full sm:flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-content text-canvas font-semibold rounded-xl text-xs hover:opacity-90 transition-all shadow-sm cursor-pointer min-h-[44px]"
               >
                 <MessageSquare size={15} className="text-accent shrink-0" />
-                <span>สอบถามงานลักษณะนี้</span>
+                <span>{t("สอบถามงานลักษณะนี้", "Ask about work like this")}</span>
               </Link>
               <Link
-                href={`/portfolio/${portfolio.slug}`}
+                href={p(`/portfolio/${portfolio.slug}`)}
                 className="w-full sm:flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-surface hover:bg-surface-hover border border-edge text-content font-semibold rounded-xl text-xs transition-all shadow-sm cursor-pointer min-h-[44px]"
               >
-                <span>ดูหน้ารายละเอียดเต็ม</span>
+                <span>{t("ดูหน้ารายละเอียดเต็ม", "See the full page")}</span>
                 <ArrowRight size={15} className="text-muted shrink-0" />
               </Link>
               {externalLink && (
@@ -426,7 +428,7 @@ export function MarketplaceQuickViewModal({
                   rel="noopener noreferrer"
                   className="w-full sm:flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-surface hover:bg-surface-hover border border-edge text-content font-semibold rounded-xl text-xs transition-all shadow-sm cursor-pointer min-h-[44px]"
                 >
-                  <span>เปิดดูสื่อจริง (Live)</span>
+                  <span>{t("เปิดดูสื่อจริง (Live)", "Open the live version")}</span>
                   <ExternalLink size={15} className="text-muted shrink-0" />
                 </a>
               )}
@@ -452,13 +454,13 @@ export function MarketplaceQuickViewModal({
               <div className="flex flex-col gap-2.5 text-xs">
                 <span className="font-bold text-content flex items-center gap-1.5 uppercase tracking-wider text-xs text-accent">
                   <Sparkles size={14} />
-                  <span>ข้อมูลและรายละเอียดเชิงลึก</span>
+                  <span>{t("ข้อมูลและรายละเอียดเชิงลึก", "Project details")}</span>
                 </span>
 
                 <div className="grid grid-cols-1 gap-2 bg-surface/50 p-3.5 sm:p-4 rounded-2xl border border-edge/60">
                   {normalized.specs.map((spec, idx) => {
                     const Icon = SPEC_ICONS[spec.label] || Sparkles;
-                    const labelTh = SPEC_LABELS_TH[spec.label] || spec.label;
+                    const labelTh = t(SPEC_LABELS_TH[spec.label] || spec.label, spec.label);
 
                     return (
                       <div key={idx} className="flex items-start justify-between text-muted gap-2 py-0.5">

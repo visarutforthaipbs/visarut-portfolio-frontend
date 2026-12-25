@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { Layout, PageHeader } from "@/components/layout";
 import { usePortfolios } from "@/hooks/useWordPress";
+import { useLocale } from "@/hooks/useLocale";
 import { MarketplaceSearchBar, SortAndView } from "@/components/portfolio/MarketplaceSearchBar";
 import { MarketplaceSidebar, ORGANIZATIONS } from "@/components/portfolio/MarketplaceSidebar";
 import { MarketplaceGrid } from "@/components/portfolio/MarketplaceGrid";
@@ -21,6 +22,7 @@ export default function PortfolioClient({
   initialPortfolios,
   initialTotal,
 }: PortfolioClientProps) {
+  const { locale, t } = useLocale();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedOrg, setSelectedOrg] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -32,7 +34,11 @@ export default function PortfolioClient({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12; // fills 2- and 3-column rows; keeps the phone page short
 
-  const { portfolios, loading, error, hasLoaded, retry } = usePortfolios({ all: true });
+  const { portfolios, loading, error, hasLoaded, retry } = usePortfolios({
+    all: true,
+    // WordPress only has the Thai text; English items come translated from the server.
+    enabled: locale === "th",
+  });
   const sourcePortfolios = hasLoaded ? portfolios : initialPortfolios;
   // Filter items by Search Query and Selected Organization
   const filteredPortfolios = useMemo(() => {
@@ -72,12 +78,12 @@ export default function PortfolioClient({
       if (sortBy === "title") {
         const titleA = typeof a.title === "string" ? a.title : a.title.rendered;
         const titleB = typeof b.title === "string" ? b.title : b.title.rendered;
-        return titleA.localeCompare(titleB, "th");
+        return titleA.localeCompare(titleB, locale);
       }
       // default: latest
       return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
     });
-  }, [sourcePortfolios, selectedCategory, selectedOrg, searchQuery, sortBy]);
+  }, [sourcePortfolios, selectedCategory, selectedOrg, searchQuery, sortBy, locale]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPortfolios.length / itemsPerPage));
   const page = Math.min(currentPage, totalPages);
@@ -97,11 +103,14 @@ export default function PortfolioClient({
   return (
     <Layout>
       <PageHeader
-        title="คลังผลงาน"
+        title={t("คลังผลงาน", "Work")}
         lead={
           <>
-            ภาพถ่าย วิดีโอ เว็บไซต์ และการสื่อสารข้อมูลเชิงภาพ โดย วิศรุต แสนคำ{" "}
-            <span className="whitespace-nowrap">รวม {hasLoaded ? sourcePortfolios.length : initialTotal} ผลงาน</span>
+            {t(
+              "ภาพถ่าย วิดีโอ เว็บไซต์ และการสื่อสารข้อมูลเชิงภาพ โดย วิศรุต แสนคำ",
+              "Photography, video, websites and visual communication of data by Visarut Sankham."
+            )}{" "}
+            <span className="whitespace-nowrap">{t("รวม", "")} {hasLoaded ? sourcePortfolios.length : initialTotal} {t("ผลงาน", "projects")}</span>
           </>
         }
       />
@@ -110,7 +119,7 @@ export default function PortfolioClient({
       <section
         className="bg-canvas pb-12 md:pb-20 min-h-screen"
         role="region"
-        aria-label="แคตตาล็อกผลงาน"
+        aria-label={t("แคตตาล็อกผลงาน", "Work catalogue")}
       >
         <div className="max-w-6xl mx-auto px-5 md:px-6">
           <div className="flex flex-col lg:flex-row gap-8">
@@ -147,14 +156,14 @@ export default function PortfolioClient({
                 onToggleMobileSidebar={() => setIsMobileSidebarOpen(true)}
                 totalCount={filteredPortfolios.length}
                 hasAdditionalFilters={selectedOrg !== "all"}
-                additionalFilterLabel={selectedOrg === "all" ? undefined : ORGANIZATIONS.find(org => org.id === selectedOrg)?.label}
+                additionalFilterLabel={selectedOrg === "all" ? undefined : (() => { const org = ORGANIZATIONS.find(o => o.id === selectedOrg); return org && t(org.label, org.labelEn); })()}
                 onClearAdditionalFilters={() => { setSelectedOrg("all"); setCurrentPage(1); }}
                 hidePillsOnDesktop
               />
 
-              {error && <div role="alert">โหลดข้อมูลล่าสุดไม่สำเร็จ <button onClick={retry} className="underline min-h-[44px]">ลองอีกครั้ง</button></div>}
+              {error && <div role="alert">{t("โหลดข้อมูลล่าสุดไม่สำเร็จ", "The latest data could not be loaded.")} <button onClick={retry} className="underline min-h-[44px]">{t("ลองอีกครั้ง", "Try again")}</button></div>}
               {/* Grid / List Results — sr-only h2 keeps heading order h1 → h2 → h3 (cards) */}
-              <h2 className="sr-only">รายการผลงาน</h2>
+              <h2 className="sr-only">{t("รายการผลงาน", "Projects")}</h2>
               <MarketplaceGrid
                 items={visiblePortfolios}
                 viewMode={viewMode}
@@ -165,7 +174,7 @@ export default function PortfolioClient({
               {/* Pagination */}
               {totalPages > 1 && (
                 <nav
-                  aria-label="การแบ่งหน้า"
+                  aria-label={t("การแบ่งหน้า", "Pages")}
                   className="flex items-center justify-center gap-2 mt-8 pt-6 border-t border-edge/60"
                 >
                   <button
@@ -173,11 +182,11 @@ export default function PortfolioClient({
                     disabled={page === 1}
                     className="px-4 min-h-[44px] rounded-xl text-sm font-medium border border-edge bg-surface/50 text-content disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface transition-colors cursor-pointer"
                   >
-                    ← ก่อนหน้า
+                    {t("← ก่อนหน้า", "← Previous")}
                   </button>
 
                   <span className="text-sm text-dim px-3">
-                    หน้า {page} / {totalPages}
+                    {t("หน้า", "Page")} {page} / {totalPages}
                   </span>
 
                   <button
@@ -185,7 +194,7 @@ export default function PortfolioClient({
                     disabled={page === totalPages}
                     className="px-4 min-h-[44px] rounded-xl text-sm font-medium border border-edge bg-surface/50 text-content disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface transition-colors cursor-pointer"
                   >
-                    ถัดไป →
+                    {t("ถัดไป →", "Next →")}
                   </button>
                 </nav>
               )}

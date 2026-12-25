@@ -33,12 +33,16 @@ export function categoryIdToSlug(id: number): PortfolioCategory {
 export const siteConfig: SiteConfig = {
   title: "วิศรุต แสนคำ - ผู้ผลิตสื่ออิสระ (Portfolio Catalog)",
   titleTh: "วิศรุต แสนคำ - ผู้ผลิตสื่ออิสระ (Portfolio Catalog)",
+  titleEn: "Visarut Sankham - Independent Media Producer",
   description:
     "วิศรุต แสนคำ ผู้ผลิตสื่ออิสระ ช่างภาพสารคดี ผู้กำกับภาพวิดีโอ และนักพัฒนาเว็บสื่อสังคม",
   descriptionTh:
     "วิศรุต แสนคำ ผู้ผลิตสื่ออิสระ ช่างภาพสารคดี ผู้กำกับภาพวิดีโอ และนักพัฒนาเว็บสื่อสังคม รังสรรค์งานภาพถ่ายสารคดี วิดีโอเชิงประเด็น เว็บไซต์อินเทอร์แอคทีฟ และสื่อแคมเปญขับเคลื่อนสังคม",
+  descriptionEn:
+    "Visarut Sankham is an independent media producer in Chiang Mai, Thailand: documentary photography, issue-driven video, interactive websites and media for social campaigns.",
   author: "วิศรุต แสนคำ",
   authorTh: "วิศรุต แสนคำ",
+  authorEn: "Visarut Sankham",
   url: "https://www.sankham.cv",
   social: {
     facebook: "https://www.facebook.com/visarut.sankham/",
@@ -77,7 +81,7 @@ export const navigation = [
     href: "/",
   },
   {
-    label: "Catalog",
+    label: "Work",
     labelTh: "คลังผลงาน",
     href: "/portfolio",
   },
@@ -87,7 +91,7 @@ export const navigation = [
     href: "/about",
   },
   {
-    label: "Blog",
+    label: "Writing",
     labelTh: "บทความ",
     href: "/blog",
   },

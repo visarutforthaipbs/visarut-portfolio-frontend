@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/config";
+import { absoluteUrl, localeAlternates, type Locale } from "@/lib/i18n";
 
 interface SEOProps {
   title?: string;
@@ -11,6 +12,8 @@ interface SEOProps {
   modifiedTime?: string;
   authors?: string[];
   tags?: string[];
+  /** `url` stays the Thai path; the /en prefix is added here. */
+  locale?: Locale;
 }
 
 export function generateSEO({
@@ -23,30 +26,30 @@ export function generateSEO({
   modifiedTime,
   authors,
   tags,
+  locale = "th",
 }: SEOProps): Metadata {
+  const siteTitle = locale === "en" ? siteConfig.titleEn : siteConfig.titleTh;
   const metaTitle = title
-    ? `${title} | ${siteConfig.titleTh}`
-    : siteConfig.titleTh;
-  const metaDescription = description || siteConfig.descriptionTh;
-  const metaUrl = url ? `${siteConfig.url}${url}` : siteConfig.url;
+    ? `${title} | ${siteTitle}`
+    : siteTitle;
+  const metaDescription = description || (locale === "en" ? siteConfig.descriptionEn : siteConfig.descriptionTh);
+  const metaUrl = absoluteUrl(locale, url || "/");
   const metaImage = image.startsWith("http")
     ? image
     : `${siteConfig.url}${image}`;
 
   const metadata: Metadata = {
-    title: title || siteConfig.titleTh,
+    title: title || { absolute: siteTitle },
     description: metaDescription,
-    alternates: {
-      canonical: metaUrl,
-    },
+    alternates: localeAlternates(locale, url || "/"),
     openGraph: {
       type,
-      locale: "th_TH",
-      alternateLocale: ["en_US"],
+      locale: locale === "en" ? "en_US" : "th_TH",
+      alternateLocale: [locale === "en" ? "th_TH" : "en_US"],
       url: metaUrl,
       title: metaTitle,
       description: metaDescription,
-      siteName: siteConfig.titleTh,
+      siteName: siteTitle,
       images: [
         {
           url: metaImage,
@@ -90,7 +93,7 @@ export function generatePersonSchema() {
     "@type": "Person",
     "@id": `${siteConfig.url}/#person`,
     name: siteConfig.authorTh,
-    alternateName: siteConfig.author,
+    alternateName: siteConfig.authorEn,
     url: siteConfig.url,
     image: `${siteConfig.url}/image/visarut-sankham-2026.jpg`,
     sameAs: [
@@ -128,7 +131,7 @@ export function generateOrganizationSchema() {
     "@type": "Organization",
     "@id": `${siteConfig.url}/#organization`,
     name: siteConfig.titleTh,
-    alternateName: siteConfig.title,
+    alternateName: siteConfig.titleEn,
     url: siteConfig.url,
     logo: `${siteConfig.url}/logo/logo-1.svg`,
     image: `${siteConfig.url}/image/social-thumbnail.jpg`,
@@ -162,10 +165,10 @@ export function generateWebsiteSchema() {
     "@type": "WebSite",
     "@id": `${siteConfig.url}/#website`,
     name: siteConfig.titleTh,
-    alternateName: siteConfig.title,
+    alternateName: siteConfig.titleEn,
     url: siteConfig.url,
     description: siteConfig.descriptionTh,
-    inLanguage: "th-TH",
+    inLanguage: ["th-TH", "en"],
     publisher: { "@id": `${siteConfig.url}/#person` },
   };
 }
@@ -177,6 +180,7 @@ export function generateCreativeWorkSchema(work: {
   dateCreated: string;
   category: string;
   url: string;
+  locale?: Locale;
 }) {
   return {
     "@context": "https://schema.org",
@@ -191,7 +195,7 @@ export function generateCreativeWorkSchema(work: {
     genre: work.category,
     url: work.url,
     mainEntityOfPage: work.url,
-    inLanguage: "th-TH",
+    inLanguage: work.locale === "en" ? "en" : "th-TH",
     isPartOf: { "@id": `${siteConfig.url}/#website` },
   };
 }
@@ -204,6 +208,7 @@ export function generateHubPageSchema({
   description,
   crumbs = [],
   mainEntity,
+  locale = "th",
 }: {
   type: "CollectionPage" | "AboutPage" | "Blog";
   path: string;
@@ -212,9 +217,10 @@ export function generateHubPageSchema({
   /** Trail between the home page and this page. */
   crumbs?: { name: string; path: string }[];
   mainEntity?: Record<string, unknown>;
+  locale?: Locale;
 }) {
-  const url = `${siteConfig.url}${path}`;
-  const trail = [{ name: "หน้าหลัก", path: "" }, ...crumbs, { name, path }];
+  const url = absoluteUrl(locale, path);
+  const trail = [{ name: locale === "en" ? "Home" : "หน้าหลัก", path: "/" }, ...crumbs, { name, path }];
 
   return {
     "@context": "https://schema.org",
@@ -225,7 +231,7 @@ export function generateHubPageSchema({
         url,
         name,
         description,
-        inLanguage: "th-TH",
+        inLanguage: locale === "en" ? "en" : "th-TH",
         isPartOf: { "@id": `${siteConfig.url}/#website` },
         ...(mainEntity ? { mainEntity } : { author: { "@id": `${siteConfig.url}/#person` } }),
       },
@@ -235,7 +241,7 @@ export function generateHubPageSchema({
           "@type": "ListItem",
           position: index + 1,
           name: crumb.name,
-          item: `${siteConfig.url}${crumb.path}`,
+          item: absoluteUrl(locale, crumb.path),
         })),
       },
     ],

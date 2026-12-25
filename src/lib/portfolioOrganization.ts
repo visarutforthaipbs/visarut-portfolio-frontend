@@ -11,8 +11,15 @@ const ORGANIZATIONS_FUZZY: Record<string, string[]> = {
   ngo: ["มูลนิธิ", "foundation", "ngo", "สมาคม", "เครือข่าย", "องค์กร", "แรงงาน"],
 };
 
+export const organizationIds = (item: PortfolioItem): string[] =>
+  Object.keys(ORGANIZATIONS_FUZZY).filter((id) => matchOrganization(item, id));
+
 export function matchOrganization(item: PortfolioItem, orgId: string): boolean {
   if (!orgId || orgId === "all") return true;
+
+  // English items carry the matches worked out from their Thai text, so both sites filter the same.
+  const orgIds = (item.acf as Record<string, unknown> | undefined)?.org_ids;
+  if (Array.isArray(orgIds)) return orgIds.includes(orgId);
 
   const normalized = WordPressAPI.normalizePortfolio(item);
   const clientName = (normalized.meta.clientName || "").toLowerCase();

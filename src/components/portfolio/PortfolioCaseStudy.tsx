@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { WordPressContent } from "@/components/WordPressContent";
+import { useLocale } from "@/hooks/useLocale";
 import type { DetailImage, DetailMedia, PortfolioDetailView } from "@/lib/portfolioDetailContent";
 
 const isPortrait = (m: DetailMedia) => m.kind === "image" && !!m.width && !!m.height && m.height > m.width * 1.05;
@@ -43,13 +44,14 @@ const SIZES = {
 } as const;
 
 function Photo({ img, onOpen, eager, sizes }: { img: DetailImage; onOpen: () => void; eager?: boolean; sizes?: string }) {
+  const { t } = useLocale();
   return (
     <figure className="flex flex-col gap-2">
       <button
         type="button"
         onClick={onOpen}
         className="block w-full overflow-hidden rounded-2xl bg-surface cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-        aria-label={`ขยายภาพ${img.alt ? `: ${img.alt}` : ""}`}
+        aria-label={`${t("ขยายภาพ", "Enlarge image")}${img.alt ? `: ${img.alt}` : ""}`}
       >
         <img
           src={img.url}
@@ -72,6 +74,7 @@ function Photo({ img, onOpen, eager, sizes }: { img: DetailImage; onOpen: () => 
 }
 
 function Lightbox({ images, index, onClose, onMove }: { images: DetailImage[]; index: number; onClose: () => void; onMove: (d: number) => void }) {
+  const { t } = useLocale();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -90,17 +93,17 @@ function Lightbox({ images, index, onClose, onMove }: { images: DetailImage[]; i
   const img = images[index];
   const btn = "absolute flex items-center justify-center w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors";
   return (
-    <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4 md:p-10" role="dialog" aria-modal="true" aria-label="ดูภาพขนาดใหญ่" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4 md:p-10" role="dialog" aria-modal="true" aria-label={t("ดูภาพขนาดใหญ่", "Full-size image")} onClick={onClose}>
       <img src={img.url} alt={img.alt} className="max-h-full max-w-full object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
-      <button type="button" className={`${btn} top-4 right-4`} onClick={onClose} aria-label="ปิด" autoFocus>
+      <button type="button" className={`${btn} top-4 right-4`} onClick={onClose} aria-label={t("ปิด", "Close")} autoFocus>
         <X size={20} />
       </button>
       {images.length > 1 && (
         <>
-          <button type="button" className={`${btn} left-3 md:left-6 top-1/2 -translate-y-1/2`} onClick={(e) => { e.stopPropagation(); onMove(-1); }} aria-label="ภาพก่อนหน้า">
+          <button type="button" className={`${btn} left-3 md:left-6 top-1/2 -translate-y-1/2`} onClick={(e) => { e.stopPropagation(); onMove(-1); }} aria-label={t("ภาพก่อนหน้า", "Previous image")}>
             <ChevronLeft size={22} />
           </button>
-          <button type="button" className={`${btn} right-3 md:right-6 top-1/2 -translate-y-1/2`} onClick={(e) => { e.stopPropagation(); onMove(1); }} aria-label="ภาพถัดไป">
+          <button type="button" className={`${btn} right-3 md:right-6 top-1/2 -translate-y-1/2`} onClick={(e) => { e.stopPropagation(); onMove(1); }} aria-label={t("ภาพถัดไป", "Next image")}>
             <ChevronRight size={22} />
           </button>
           <span className="absolute bottom-5 left-1/2 -translate-x-1/2 text-sm text-white/70 tabular-nums">
@@ -120,6 +123,7 @@ interface Props {
 }
 
 export function PortfolioCaseStudy({ title, categoryLabel, detail, breadcrumb }: Props) {
+  const { t } = useLocale();
   const { lead, textHtml, media, heroEmbed, heroImage, link, client, date } = detail;
   const images = [...(heroImage ? [heroImage] : []), ...media.filter((m): m is DetailImage => m.kind === "image")];
   const [open, setOpen] = useState<number | null>(null);
@@ -132,9 +136,9 @@ export function PortfolioCaseStudy({ title, categoryLabel, detail, breadcrumb }:
   const textIsShort = textHtml.replace(/<[^>]+>/g, "").length < 900;
 
   const facts = [
-    client && { label: "ลูกค้า / องค์กร", value: client },
-    date && { label: "วันที่", value: date },
-    { label: "ประเภทงาน", value: categoryLabel },
+    client && { label: t("ลูกค้า / องค์กร", "Client / organisation"), value: client },
+    date && { label: t("วันที่", "Date"), value: date },
+    { label: t("ประเภทงาน", "Type of work"), value: categoryLabel },
   ].filter(Boolean) as { label: string; value: string }[];
 
   const text = hasText && (
@@ -169,7 +173,7 @@ export function PortfolioCaseStudy({ title, categoryLabel, detail, breadcrumb }:
             >
               <span>{link.label}</span>
               <ArrowUpRight size={16} aria-hidden="true" />
-              <span className="sr-only"> ({link.host}, เปิดในแท็บใหม่)</span>
+              <span className="sr-only"> ({link.host}, {t("เปิดในแท็บใหม่", "opens in a new tab")})</span>
             </a>
           )}
         </div>

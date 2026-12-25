@@ -4,9 +4,23 @@ import { getCategoryCounts } from "@/lib/categoryCounts";
 import type { PortfolioItem } from "@/types";
 import type { BlogPost } from "@/types/wordpress";
 import { wpUtcIso } from "@/utils";
+import { hasEnglishPortfolio, hasEnglishPost } from "@/lib/english";
+import { absoluteUrl, localeAlternates } from "@/lib/i18n";
+
+type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates">;
+
+/** One entry per language, each listing both URLs (hreflang). */
+function bilingual(path: string, entry: Entry, hasEnglish = true): MetadataRoute.Sitemap {
+  if (!hasEnglish) return [{ url: absoluteUrl("th", path), ...entry }];
+  const { languages } = localeAlternates("th", path) as { languages: Record<string, string> };
+  return (["th", "en"] as const).map((locale) => ({
+    url: absoluteUrl(locale, path),
+    ...entry,
+    alternates: { languages },
+  }));
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = siteConfig.url;
   const staticLastMod = new Date("2025-01-01T00:00:00.000Z");
 
   // Hub pages list content that lives in WordPress, so their true lastmod is the newest
@@ -31,12 +45,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (portfolioResponse.ok) {
       const portfolios: PortfolioItem[] = await portfolioResponse.json();
       newestPortfolio = newest(portfolios.map((item) => wpUtcIso(item.modified_gmt, item.modified)));
-      portfolioPages = portfolios.map((item) => ({
-        url: `${baseUrl}/portfolio/${item.slug}`,
+      portfolioPages = portfolios.flatMap((item) => bilingual(`/portfolio/${item.slug}`, {
         lastModified: new Date(wpUtcIso(item.modified_gmt, item.modified) as string),
         changeFrequency: "monthly" as const,
         priority: 0.6,
-      }));
+      }, hasEnglishPortfolio(item.id)));
     }
   } catch (error) {
     console.error("Sitemap: Error fetching portfolios:", error);
@@ -52,12 +65,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (blogResponse.ok) {
       const posts: BlogPost[] = await blogResponse.json();
       newestBlog = newest(posts.map((post) => wpUtcIso(post.modified_gmt, post.modified)));
-      blogPages = posts.map((post) => ({
-        url: `${baseUrl}/blog/${post.slug}`,
+      blogPages = posts.flatMap((post) => bilingual(`/blog/${post.slug}`, {
         lastModified: new Date(wpUtcIso(post.modified_gmt, post.modified) as string),
         changeFrequency: "monthly" as const,
         priority: 0.5,
-      }));
+      }, hasEnglishPost(post.id)));
     }
   } catch (error) {
     console.error("Sitemap: Error fetching blog posts:", error);
@@ -67,42 +79,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // so they keep the fixed date instead of a fabricated one)
   const staticPages = [
     {
-      url: baseUrl,
+      path: "/",
       lastModified: newestPortfolio ?? staticLastMod, // home grid = portfolio items
       changeFrequency: "weekly" as const,
       priority: 1,
     },
     {
-      url: `${baseUrl}/about`,
+      path: "/about",
       lastModified: staticLastMod,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/portfolio`,
+      path: "/portfolio",
       lastModified: newestPortfolio ?? staticLastMod,
       changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/personal-projects`,
+      path: "/personal-projects",
       lastModified: staticLastMod,
       changeFrequency: "monthly" as const,
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/blog`,
+      path: "/blog",
       lastModified: newestBlog ?? staticLastMod,
       changeFrequency: "daily" as const,
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/contact`,
+      path: "/contact",
       lastModified: staticLastMod,
       changeFrequency: "monthly" as const,
       priority: 0.5,
     },
-  ];
+  ].flatMap(({ path, ...entry }) => bilingual(path, entry));
 
   // All 13 portfolio categories from single source of truth
   // UX-012: skip empty categories (they are noindex); fail open if WP is unreachable
@@ -111,8 +123,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     (c) => !counts || (counts[c] ?? 0) > 0
   );
 
-  const categoryPages = portfolioCategories.map((category) => ({
-    url: `${baseUrl}/portfolio/category/${category}`,
+  const categoryPages = portfolioCategories.flatMap((category) => bilingual(`/portfolio/category/${category}`, {
     lastModified: staticLastMod,
     changeFrequency: "weekly" as const,
     priority: 0.4,

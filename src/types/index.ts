@@ -42,10 +42,13 @@ export interface ContactFormData {
 export interface SiteConfig {
   title: string;
   titleTh: string;
+  titleEn: string;
   description: string;
   descriptionTh: string;
+  descriptionEn: string;
   author: string;
   authorTh: string;
+  authorEn: string;
   url: string;
   social: {
     facebook?: string;

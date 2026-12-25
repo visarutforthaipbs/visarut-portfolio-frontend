@@ -3,6 +3,7 @@
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { useLocale } from "@/hooks/useLocale";
 import { reportError } from "@/lib/errorReporting";
 
 export default function Error({
@@ -12,6 +13,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t, p } = useLocale();
   useEffect(() => {
     reportError(error, { context: "global-error-boundary", metadata: { digest: error.digest } });
   }, [error]);
@@ -24,10 +26,10 @@ export default function Error({
             <AlertTriangle size={64} />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-content">
-            เกิดข้อผิดพลาด
+            {t("เกิดข้อผิดพลาด", "Something went wrong")}
           </h1>
           <p className="text-base md:text-lg text-muted">
-            ขออภัย เกิดข้อผิดพลาดบางอย่าง กรุณาลองใหม่อีกครั้ง
+            {t("ขออภัย เกิดข้อผิดพลาดบางอย่าง กรุณาลองใหม่อีกครั้ง", "Sorry, something went wrong. Please try again.")}
           </p>
           <p className="text-sm text-dim">
             Something went wrong. Please try again.
@@ -38,14 +40,14 @@ export default function Error({
               className="w-full bg-brand text-on-brand font-semibold hover:bg-signal py-3 rounded-md flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <RefreshCw size={18} />
-              ลองใหม่อีกครั้ง
+              {t("ลองใหม่อีกครั้ง", "Try again")}
             </button>
             <Link
-              href="/"
+              href={p("/")}
               className="w-full border border-edge text-muted hover:text-content hover:bg-surface py-3 rounded-md flex items-center justify-center gap-2 transition-colors"
             >
               <Home size={18} />
-              กลับหน้าแรก
+              {t("กลับหน้าแรก", "Back to home")}
             </Link>
           </div>
         </div>

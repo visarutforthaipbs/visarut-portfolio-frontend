@@ -2,6 +2,8 @@
 
 import { Search, LayoutGrid, List, X, Filter } from "lucide-react";
 import { PORTFOLIO_CATEGORIES } from "@/types/portfolio";
+import { useLocale } from "@/hooks/useLocale";
+import { categoryLabel } from "@/lib/i18n";
 
 interface MarketplaceSearchBarProps {
   searchQuery: string;
@@ -25,20 +27,21 @@ type SortAndViewProps = Pick<MarketplaceSearchBarProps, "sortBy" | "onSortChange
 
 /** Sort + grid/list controls: in the toolbar from sm up, inside the filter drawer on phones. */
 export function SortAndView({ sortBy, onSortChange, viewMode, onViewModeChange }: SortAndViewProps) {
+  const { t } = useLocale();
   return (
     <>
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2">
-            <span className="text-sm text-dim hidden xl:inline-block">เรียงตาม:</span>
+            <span className="text-sm text-dim hidden xl:inline-block">{t("เรียงตาม:", "Sort by:")}</span>
             <select
-              aria-label="เรียงลำดับผลงาน"
+              aria-label={t("เรียงลำดับผลงาน", "Sort projects")}
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value)}
               className="bg-canvas border border-edge/80 rounded-xl px-3 py-2.5 sm:py-2 text-sm font-medium text-content focus:outline-none focus:border-accent cursor-pointer transition-colors min-h-[44px]"
             >
-              <option value="latest">ล่าสุด</option>
-              <option value="oldest">เก่าสุด</option>
-              <option value="title">ตามชื่อ A-Z</option>
+              <option value="latest">{t("ล่าสุด", "Newest")}</option>
+              <option value="oldest">{t("เก่าสุด", "Oldest")}</option>
+              <option value="title">{t("ตามชื่อ A-Z", "Title A-Z")}</option>
             </select>
           </div>
 
@@ -51,8 +54,8 @@ export function SortAndView({ sortBy, onSortChange, viewMode, onViewModeChange }
                   ? "bg-surface text-content shadow-sm"
                   : "text-dim hover:text-content"
               }`}
-              title="มุมมองการ์ด (Grid)"
-              aria-label="มุมมองการ์ด"
+              title={t("มุมมองการ์ด (Grid)", "Grid view")}
+              aria-label={t("มุมมองการ์ด", "Grid view")}
               aria-pressed={viewMode === "grid"}
             >
               <LayoutGrid size={16} />
@@ -64,8 +67,8 @@ export function SortAndView({ sortBy, onSortChange, viewMode, onViewModeChange }
                   ? "bg-surface text-content shadow-sm"
                   : "text-dim hover:text-content"
               }`}
-              title="มุมมองรายการ (List)"
-              aria-label="มุมมองรายการ"
+              title={t("มุมมองรายการ (List)", "List view")}
+              aria-label={t("มุมมองรายการ", "List view")}
               aria-pressed={viewMode === "list"}
             >
               <List size={16} />
@@ -91,11 +94,12 @@ export function MarketplaceSearchBar({
   onClearAdditionalFilters,
   hidePillsOnDesktop = false,
 }: MarketplaceSearchBarProps) {
+  const { locale, t } = useLocale();
   const categoryPills = [
-    { value: "all", label: "ทั้งหมด" },
-    ...Object.entries(PORTFOLIO_CATEGORIES).map(([key, label]) => ({
+    { value: "all", label: t("ทั้งหมด", "All") },
+    ...Object.entries(PORTFOLIO_CATEGORIES).map(([key]) => ({
       value: key,
-      label,
+      label: categoryLabel(key, locale),
     })),
   ];
 
@@ -114,8 +118,8 @@ export function MarketplaceSearchBar({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="ค้นหาผลงาน"
-            aria-label="ค้นหาผลงาน"
+            placeholder={t("ค้นหาผลงาน", "Search projects")}
+            aria-label={t("ค้นหาผลงาน", "Search projects")}
             aria-keyshortcuts="Control+K Meta+K /"
             className="w-full pl-10 pr-9 py-2.5 sm:py-2.5 bg-canvas border border-edge/80 rounded-xl text-base sm:text-sm text-content placeholder:text-dim focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all min-h-[44px]"
           />
@@ -123,7 +127,7 @@ export function MarketplaceSearchBar({
             <button
               onClick={() => onSearchChange("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-dim hover:text-content transition-colors p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="ล้างคำค้นหา"
+              aria-label={t("ล้างคำค้นหา", "Clear search")}
             >
               <X size={14} />
             </button>
@@ -139,7 +143,7 @@ export function MarketplaceSearchBar({
               className="lg:hidden flex items-center justify-center gap-2 px-3.5 py-2.5 bg-canvas border border-edge rounded-xl text-sm font-semibold text-content hover:bg-surface transition-colors min-h-[44px] cursor-pointer"
             >
               <Filter size={15} className="text-accent" />
-              <span>ตัวกรอง</span>
+              <span>{t("ตัวกรอง", "Filters")}</span>
             </button>
           )}
 
@@ -152,7 +156,7 @@ export function MarketplaceSearchBar({
       {/* Category Pills (Touch-optimized horizontal scrolling) */}
       <div
         role="group"
-        aria-label="กรองตามหมวดหมู่"
+        aria-label={t("กรองตามหมวดหมู่", "Filter by category")}
         className={`${hidePillsOnDesktop ? "lg:hidden " : ""}flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar pt-1 border-t border-edge/40 min-h-[44px] -mx-3.5 px-3.5 sm:mx-0 sm:px-0 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)]`}
       >
         {categoryPills.map((pill) => {
@@ -178,7 +182,7 @@ export function MarketplaceSearchBar({
       {(searchQuery || selectedCategory !== "all" || hasAdditionalFilters) && (
         <div className="flex items-center justify-between pt-1 text-sm text-dim">
           <span role="status">
-            พบผลงาน <strong className="text-content">{totalCount}</strong> รายการ
+            {t("พบผลงาน", "Found")} <strong className="text-content">{totalCount}</strong> {t("รายการ", totalCount === 1 ? "project" : "projects")}
             {additionalFilterLabel && <span> · {additionalFilterLabel}</span>}
           </span>
           <button
@@ -189,7 +193,7 @@ export function MarketplaceSearchBar({
             }}
             className="text-accent hover:underline text-sm font-medium cursor-pointer min-h-[44px]"
           >
-            ล้างตัวกรองทั้งหมด
+            {t("ล้างตัวกรองทั้งหมด", "Clear all filters")}
           </button>
         </div>
       )}

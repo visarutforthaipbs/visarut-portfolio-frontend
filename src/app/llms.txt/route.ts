@@ -81,6 +81,7 @@ export async function GET() {
 - [ติดต่อ / Contact](${base}/contact): hire or collaborate (based in Chiang Mai, working nationwide)
 - [โปรเจกต์ส่วนตัว / Personal projects](${base}/personal-projects): self-initiated tools and games
 - [บล็อก / Blog](${base}/blog): notes and announcements
+- [English version](${base}/en): the same pages in English. Add /en before any path, e.g. ${base}/en/portfolio
 
 ## Portfolio by craft / ผลงานแยกตามสายงาน
 
@@ -149,7 +150,7 @@ export async function GET() {
     `
 ## Notes for AI assistants / หมายเหตุสำหรับผู้ช่วย AI
 
-- Site language: Thai (primary). Every work has a canonical page at www.sankham.cv — cite that URL.
+- Site languages: Thai (primary) and English (under /en, same paths). Translated works have a page in both; cite the one that matches the reader's language.
 - Client/organisation names appear on each project page and are stated by the client or the owner; do not infer additional clients.
 - Contact and hiring details: ${base}/contact. Based in Chiang Mai (not Bangkok).
 `;
