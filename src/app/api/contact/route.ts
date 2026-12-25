@@ -10,6 +10,9 @@ interface ContactPayload {
   website?: string;
 }
 
+/** Every message is [Thai, English]; the form sends its language with the request. */
+type Message = readonly [th: string, en: string];
+
 interface RateLimitEntry {
   count: number;
   resetAt: number;
@@ -60,8 +63,8 @@ function readString(value: unknown): string {
 
 function validatePayload(value: unknown):
   | { data: ContactPayload; error?: never }
-  | { data?: never; error: string } {
-  if (!isRecord(value)) return { error: "ข้อมูลแบบฟอร์มไม่ถูกต้อง" };
+  | { data?: never; error: Message } {
+  if (!isRecord(value)) return { error: ["ข้อมูลแบบฟอร์มไม่ถูกต้อง", "The form data is not valid"] };
 
   const data: ContactPayload = {
     name: readString(value.name),
@@ -72,40 +75,42 @@ function validatePayload(value: unknown):
   };
 
   if (data.name.length < 2 || data.name.length > 100) {
-    return { error: "กรุณาระบุชื่อให้ถูกต้อง" };
+    return { error: ["กรุณาระบุชื่อให้ถูกต้อง", "Please enter a valid name"] };
   }
 
   if (
     data.email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)
   ) {
-    return { error: "กรุณาระบุอีเมลให้ถูกต้อง" };
+    return { error: ["กรุณาระบุอีเมลให้ถูกต้อง", "Please enter a valid email address"] };
   }
 
   if (data.subject.length < 2 || data.subject.length > 160) {
-    return { error: "หัวข้อต้องมีความยาวระหว่าง 2–160 ตัวอักษร" };
+    return { error: ["หัวข้อต้องมีความยาวระหว่าง 2–160 ตัวอักษร", "The subject must be 2 to 160 characters long"] };
   }
 
   if (data.message.length < 10 || data.message.length > 5000) {
-    return { error: "ข้อความต้องมีความยาวระหว่าง 10–5,000 ตัวอักษร" };
+    return { error: ["ข้อความต้องมีความยาวระหว่าง 10–5,000 ตัวอักษร", "The message must be 10 to 5,000 characters long"] };
   }
 
   return { data };
 }
 
 export async function POST(request: NextRequest) {
+  const body: unknown = await request.json().catch(() => null);
+  const say = (m: Message) => m[isRecord(body) && body.locale === "en" ? 1 : 0];
   const ip = getClientIp(request);
   if (isRateLimited(ip)) {
     return NextResponse.json(
-      { sent: false, message: "ส่งข้อความบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่" },
+      { sent: false, message: say(["ส่งข้อความบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่", "Too many messages. Please wait a moment and try again"]) },
       { status: 429 }
     );
   }
 
-  const parsed = validatePayload(await request.json().catch(() => null));
-  if ("error" in parsed) {
+  const parsed = validatePayload(body);
+  if (parsed.error) {
     return NextResponse.json(
-      { sent: false, message: parsed.error },
+      { sent: false, message: say(parsed.error) },
       { status: 400 }
     );
   }
@@ -122,7 +127,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         sent: false,
-        message: "ระบบส่งอีเมลยังไม่พร้อม กรุณาใช้อีเมลโดยตรงด้านล่าง",
+        message: say(["ระบบส่งอีเมลยังไม่พร้อม กรุณาใช้อีเมลโดยตรงด้านล่าง", "The form is not available yet. Please email directly using the link below"]),
       },
       { status: 503 }
     );
@@ -173,7 +178,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           sent: false,
-          message: "ไม่สามารถส่งข้อความได้ กรุณาลองใหม่หรือใช้อีเมลโดยตรง",
+          message: say(["ไม่สามารถส่งข้อความได้ กรุณาลองใหม่หรือใช้อีเมลโดยตรง", "The message could not be sent. Please try again or email directly"]),
         },
         { status: 502 }
       );
@@ -185,7 +190,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         sent: false,
-        message: "ระบบส่งข้อความไม่ตอบสนอง กรุณาลองใหม่หรือใช้อีเมลโดยตรง",
+        message: say(["ระบบส่งข้อความไม่ตอบสนอง กรุณาลองใหม่หรือใช้อีเมลโดยตรง", "The mail service did not respond. Please try again or email directly"]),
       },
       { status: 504 }
     );

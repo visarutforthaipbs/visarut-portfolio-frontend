@@ -36,6 +36,9 @@ export async function POST(request: NextRequest) {
       revalidatePath("/blog", "page");
       revalidatePath("/blog/[slug]", "page");
       revalidatePath("/", "page"); // homepage has blog preview
+      revalidatePath("/en/blog", "page");
+      revalidatePath("/en/blog/[slug]", "page");
+      revalidatePath("/en", "page");
     }
 
     if (type === "portfolio" || type === "all") {
@@ -43,6 +46,10 @@ export async function POST(request: NextRequest) {
       revalidatePath("/portfolio/[slug]", "page");
       revalidatePath("/portfolio/category/[category]", "page");
       revalidatePath("/", "page");
+      revalidatePath("/en/portfolio", "page");
+      revalidatePath("/en/portfolio/[slug]", "page");
+      revalidatePath("/en/portfolio/category/[category]", "page");
+      revalidatePath("/en", "page");
     }
 
     return NextResponse.json({

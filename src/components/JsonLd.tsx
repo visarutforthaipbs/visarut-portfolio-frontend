@@ -1,16 +1,18 @@
 import { siteConfig } from "@/lib/config";
 import type { PortfolioItem } from "@/types/portfolio";
+import { absoluteUrl, type Locale } from "@/lib/i18n";
 
 interface JsonLdProps {
   items?: PortfolioItem[];
   data?: Record<string, unknown>;
+  locale?: Locale;
 }
 
 function safeJsonLd(obj: unknown): string {
   return JSON.stringify(obj).replace(/</g, "\\u003c");
 }
 
-export function JsonLd({ items = [], data }: JsonLdProps) {
+export function JsonLd({ items = [], data, locale = "th" }: JsonLdProps) {
   // If custom raw data object is passed from legacy pages, render it directly
   if (data) {
     return (
@@ -29,7 +31,7 @@ export function JsonLd({ items = [], data }: JsonLdProps) {
       ? {
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "คลังผลงานมัลติมีเดีย - วิศรุต แสนคำ",
+          name: locale === "en" ? "Multimedia portfolio - Visarut Sankham" : "คลังผลงานมัลติมีเดีย - วิศรุต แสนคำ",
           itemListElement: items.slice(0, 15).map((item, index) => {
             const titleStr =
               typeof item.title === "string"
@@ -43,7 +45,7 @@ export function JsonLd({ items = [], data }: JsonLdProps) {
               item: {
                 "@type": "CreativeWork",
                 name: cleanTitle,
-                url: `${siteConfig.url}/portfolio/${item.slug}`,
+                url: absoluteUrl(locale, `/portfolio/${item.slug}`),
                 genre: item.category,
                 datePublished: item.date,
                 author: {

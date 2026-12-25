@@ -1,6 +1,7 @@
 import DOMPurify from "isomorphic-dompurify";
 import type { PortfolioItem } from "@/types/portfolio";
 import { formatDate } from "@/utils";
+import { formatDateEn, translator, type Locale } from "@/lib/i18n";
 
 export type DetailImage = {
   kind: "image";
@@ -57,15 +58,16 @@ export function toEmbedUrl(raw?: string): string | null {
   return null;
 }
 
-export function describeExternalLink(raw?: string): ExternalLink | null {
+export function describeExternalLink(raw?: string, locale: Locale = "th"): ExternalLink | null {
   if (!raw) return null;
+  const t = translator(locale);
   try {
     const u = new URL(raw);
     const host = u.hostname.replace(/^www\./, "");
-    if (/youtu\.?be|vimeo\.com/.test(host)) return { url: raw, label: "ดูวิดีโอ", host, kind: "video" };
+    if (/youtu\.?be|vimeo\.com/.test(host)) return { url: raw, label: t("ดูวิดีโอ", "Watch video"), host, kind: "video" };
     if (/facebook\.com|fb\.watch|instagram\.com|x\.com|twitter\.com|tiktok\.com/.test(host))
-      return { url: raw, label: "ดูโพสต์ต้นฉบับ", host, kind: "social" };
-    return { url: raw, label: "เยี่ยมชมเว็บไซต์", host, kind: "website" };
+      return { url: raw, label: t("ดูโพสต์ต้นฉบับ", "View original post"), host, kind: "social" };
+    return { url: raw, label: t("เยี่ยมชมเว็บไซต์", "Visit website"), host, kind: "website" };
   } catch {
     return null;
   }
@@ -77,8 +79,13 @@ const TH_MONTHS = ["มกราคม", "กุมภาพันธ์", "ม�
  * ACF dates arrive as `YYYYMMDD`, ISO, or free Thai text. Use the same
  * formatter as the portfolio cards so card and page agree (Buddhist era).
  */
-export function formatProjectDate(value?: string, fallbackIso?: string): string | null {
+export function formatProjectDate(value?: string, fallbackIso?: string, locale: Locale = "th"): string | null {
   const v = (value || "").trim();
+  if (locale === "en") {
+    if (v) return formatDateEn(v);
+    const d = new Date(fallbackIso || "");
+    return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  }
   if (v) return formatDate(v) || v;
   if (fallbackIso) {
     const d = new Date(fallbackIso);
@@ -115,21 +122,21 @@ function imageFrom(img: Element, caption?: string): DetailImage | null {
  * Split WordPress block HTML into reading text and media.
  * The site is headless (no core block CSS), so galleries/figures are re-laid-out by the frontend.
  */
-function splitContent(fragment: DocumentFragment) {
+function splitContent(fragment: DocumentFragment, videoTitle: string) {
   const text: string[] = [];
   const media: DetailMedia[] = [];
 
   const takeMedia = (el: Element) => {
     if (el.tagName === "IFRAME") {
       const src = el.getAttribute("src");
-      if (src) media.push({ kind: "embed", src, title: el.getAttribute("title") || "วิดีโอ" });
+      if (src) media.push({ kind: "embed", src, title: el.getAttribute("title") || videoTitle });
       return;
     }
     const iframe = el.querySelector("iframe");
     if (iframe) return takeMedia(iframe);
     if (el.classList.contains("wp-block-embed")) {
       const src = toEmbedUrl(el.textContent?.trim());
-      if (src) media.push({ kind: "embed", src, title: "วิดีโอ" });
+      if (src) media.push({ kind: "embed", src, title: videoTitle });
       return;
     }
     const figures = el.matches("figure.wp-block-image") ? [el] : Array.from(el.querySelectorAll("figure.wp-block-image"));
@@ -177,13 +184,13 @@ function splitContent(fragment: DocumentFragment) {
   return { textHtml, media };
 }
 
-export function preparePortfolioDetail(portfolio: PortfolioItem) {
+export function preparePortfolioDetail(portfolio: PortfolioItem, locale: Locale = "th") {
   const content = portfolio.content?.rendered || "";
   const fragment = parseContent(content);
   const hasBody = Boolean(fragment.textContent?.trim() || fragment.querySelector("img, iframe, video, audio"));
   const body = hasBody ? content : portfolio.excerpt?.rendered || "";
   const bodyFragment = hasBody ? fragment : parseContent(body);
-  const { textHtml, media: inlineMedia } = splitContent(bodyFragment);
+  const { textHtml, media: inlineMedia } = splitContent(bodyFragment, translator(locale)("วิดีโอ", "Video"));
   const bodyText = normText(parseContent(textHtml).textContent || "");
   const acf = { ...portfolio.acf } as Record<string, unknown>;
 
@@ -229,9 +236,9 @@ export function preparePortfolioDetail(portfolio: PortfolioItem) {
     media,
     heroEmbed,
     heroImage,
-    link: describeExternalLink(externalUrl),
+    link: describeExternalLink(externalUrl, locale),
     client: typeof acf.client_name === "string" && acf.client_name ? acf.client_name : (acf.client as string | undefined),
-    date: formatProjectDate(acf.project_date as string | undefined, portfolio.date),
+    date: formatProjectDate(acf.project_date as string | undefined, portfolio.date, locale),
   };
 }
 

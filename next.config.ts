@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
   // Security & CORS headers
   async headers() {
     return [
+      { source: "/en/:path*", headers: [{ key: "Content-Language", value: "en" }] },
       {
         source: "/(.*)",
         headers: [

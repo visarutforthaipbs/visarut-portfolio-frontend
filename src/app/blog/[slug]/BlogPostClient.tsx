@@ -6,6 +6,7 @@ import { Layout } from "@/components/layout";
 import { siteConfig, wpApiUrl } from "@/lib/config";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { decodeHtmlEntities } from "@/utils";
+import { useLocale } from "@/hooks/useLocale";
 import type { BlogPost } from "@/types/wordpress";
 import { calculateCognitiveCost, countWords } from "@/utils/cognitiveCost";
 import {
@@ -19,6 +20,7 @@ interface BlogPostClientProps {
 }
 
 export default function BlogPostClient({ slug, initialPost }: BlogPostClientProps) {
+  const { t, p } = useLocale();
   const [post, setPost] = useState<BlogPost | null>(initialPost || null);
   const [loading, setLoading] = useState(!initialPost);
   const [error, setError] = useState<string | null>(null);
@@ -84,11 +86,11 @@ export default function BlogPostClient({ slug, initialPost }: BlogPostClientProp
           <div className="max-w-3xl mx-auto px-5 md:px-6">
             <div className="flex flex-col gap-4 text-center">
               <span className="text-sm text-muted">
-                {error || "ไม่พบบทความ"}
+                {error || t("ไม่พบบทความ", "Article not found")}
               </span>
-              <Link href="/blog">
+              <Link href={p("/blog")}>
                 <span className="text-sm text-dim hover:text-content transition-colors">
-                  ← กลับไปหน้าบทความ
+                  {t("← กลับไปหน้าบทความ", "← Back to writing")}
                 </span>
               </Link>
             </div>
@@ -106,8 +108,8 @@ export default function BlogPostClient({ slug, initialPost }: BlogPostClientProp
           <div className="flex flex-col gap-6 md:gap-8">
             {/* Back */}
             <div className="w-full">
-              <Link href="/blog" className="inline-flex items-center min-h-[44px] text-sm text-dim hover:text-content transition-colors duration-150">
-                ← บทความทั้งหมด
+              <Link href={p("/blog")} className="inline-flex items-center min-h-[44px] text-sm text-dim hover:text-content transition-colors duration-150">
+                {t("← บทความทั้งหมด", "← All writing")}
               </Link>
             </div>
 
@@ -118,7 +120,7 @@ export default function BlogPostClient({ slug, initialPost }: BlogPostClientProp
               </h1>
 
               <span className="text-sm text-dim">
-                {new Date(post.date).toLocaleDateString("th-TH", {
+                {new Date(post.date).toLocaleDateString(t("th-TH", "en-GB"), {
                   year: "numeric",
                   month: "long",
                   day: "numeric",

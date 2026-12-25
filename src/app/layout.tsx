@@ -132,6 +132,12 @@ export default function RootLayout({
   return (
     <html lang="th" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* One root layout serves both languages; set lang before first paint on /en. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(/^\\/en(\\/|$)/.test(location.pathname))document.documentElement.lang="en"`,
+          }}
+        />
         <meta
           name="format-detection"
           content="telephone=no, date=no, email=no, address=no"
