@@ -4,6 +4,7 @@ import { WebVitals } from "@/components/WebVitals";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { siteConfig } from "@/lib/config";
+import { notoSansThai } from "@/fonts";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -130,7 +131,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="th" className={notoSansThai.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta
           name="format-detection"
@@ -144,7 +145,7 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#1D1D1F" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
 
-        {/* System font stack (SF Pro on Apple devices) — no webfont to preload */}
+        {/* Thai webfont is preloaded by next/font (src/fonts); Latin uses the system font */}
 
         {/* DNS prefetch for external domains */}
         <link rel="preconnect" href="https://api.sankham.cv" crossOrigin="anonymous" />

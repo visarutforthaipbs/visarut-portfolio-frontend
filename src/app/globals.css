@@ -31,8 +31,8 @@
   --color-signal-dim: rgba(37, 137, 77, 0.10);
   --color-danger: #C4161C;
 
-  /* System font (SF Pro on Apple devices, incl. Thai). Never self-host SF. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, "Noto Sans Thai", "Sukhumvit Set", "Thonburi", system-ui, sans-serif;
+  /* Thai comes from our own Noto Sans Thai (src/fonts), so every device matches; Latin uses the system font. Never self-host SF. */
+  --font-sans: var(--font-noto-thai, "Noto Sans Thai"), -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, "Noto Sans Thai", "Sukhumvit Set", "Thonburi", system-ui, sans-serif;
   --font-thai: var(--font-sans);
   --font-db-helvethaica: var(--font-sans);
 
