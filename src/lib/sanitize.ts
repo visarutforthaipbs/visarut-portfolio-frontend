@@ -14,6 +14,8 @@ const TRUSTED_IFRAME_HOSTS = [
   "www.google.com",
   "maps.google.com",
   "docs.google.com",
+  // Thai read-aloud demo embedded in /blog/thai-tts-in-browser
+  "visarut298-prachatham-thai-voice-web.static.hf.space",
 ];
 
 function isTrustedIframeSrc(src: string): boolean {
