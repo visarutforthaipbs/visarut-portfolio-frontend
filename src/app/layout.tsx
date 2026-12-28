@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import { WebVitals } from "@/components/WebVitals";
+import { ContactTracking } from "@/components/ContactTracking";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { siteConfig } from "@/lib/config";
@@ -187,6 +188,7 @@ gtag('config', '${GA_MEASUREMENT_ID}');`,
         </a>
         <Providers>
           <WebVitals />
+          <ContactTracking />
           {children}
         </Providers>
         <Analytics />

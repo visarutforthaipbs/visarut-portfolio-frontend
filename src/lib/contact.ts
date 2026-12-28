@@ -1,4 +1,5 @@
 import { translator, type Locale } from "@/lib/i18n";
+import { trackContact } from "@/lib/trackContact";
 
 export interface ContactFormData {
   name: string;
@@ -10,6 +11,7 @@ export interface ContactFormData {
 
 interface ContactApiResponse {
   sent?: boolean;
+  id?: string;
   message?: string;
 }
 
@@ -25,6 +27,9 @@ export async function submitContactForm(data: ContactFormData, locale: Locale = 
   if (!response.ok || !result.sent) {
     throw new Error(result.message || translator(locale)("ไม่สามารถส่งข้อความได้ในขณะนี้", "The message could not be sent right now"));
   }
+
+  // No id means the spam trap swallowed it, so nothing was sent.
+  if (result.id) trackContact("form");
 }
 
 export function createContactMailto(data: ContactFormData, locale: Locale = "th"): string {
