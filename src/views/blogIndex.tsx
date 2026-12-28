@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { wpFetch } from "@/lib/wpFetch";
 import BlogClient from "@/app/blog/BlogClient";
 import { siteConfig, wpApiUrl } from "@/lib/config";
 import { generateSEO, generateHubPageSchema } from "@/lib/seo";
@@ -17,26 +18,13 @@ export const blogMetadata = (locale: Locale): Metadata =>
   generateSEO({ title: translator(locale)(...TITLE), description: translator(locale)(...DESCRIPTION), url: "/blog", locale });
 
 async function getBlogData() {
-  try {
-    // Fetch posts with embedded media
-    const postsResponse = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, '_embed=true'),
-      { next: { revalidate: 3600 } }
-    );
-    const posts: BlogPost[] = await postsResponse.json();
+  const postsResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, "_embed=true"));
+  const posts: BlogPost[] = await postsResponse.json();
 
-    // Fetch categories
-    const categoriesResponse = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.blogCategoriesEndpoint),
-      { next: { revalidate: 3600 } }
-    );
-    const categories: BlogCategory[] = await categoriesResponse.json();
+  const categoriesResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogCategoriesEndpoint));
+  const categories: BlogCategory[] = await categoriesResponse.json();
 
-    return { posts, categories };
-  } catch (error) {
-    console.error("Error fetching blog data:", error);
-    return { posts: [], categories: [] };
-  }
+  return { posts, categories };
 }
 
 export async function BlogIndexView({ locale }: { locale: Locale }) {

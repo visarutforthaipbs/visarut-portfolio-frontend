@@ -107,7 +107,7 @@ export class WordPressAPI {
         categoryId = CATEGORY_IDS[params.categories as keyof typeof CATEGORY_IDS];
       }
 
-      const response = await wpApi.get("/portfolios", {
+      const request = (retry?: 1) => wpApi.get("/portfolios", {
         signal,
         params: {
           per_page: 12,
@@ -118,7 +118,14 @@ export class WordPressAPI {
           page: params?.page,
           search: params?.search,
           ...params,
+          // Next.js replays an identical request's answer within a render, so the retry needs its own URL.
+          _retry: retry,
         },
+      });
+      // One retry, so a brief WordPress hiccup does not fail a build or a refresh.
+      const response = await request().catch((error) => {
+        if (signal?.aborted) throw error;
+        return request(1);
       });
 
       const items: PortfolioItem[] = response.data.map((post: WordPressPost) =>
@@ -164,13 +171,8 @@ export class WordPressAPI {
         }
       }
 
-      // Return empty result — don't mask errors with mock data
-      return {
-        items: [],
-        total: 0,
-        totalPages: 1,
-        currentPage: 1,
-      };
+      // Never answer "no items" for a failed request: server pages would cache the empty list.
+      throw error;
     }
   }
 

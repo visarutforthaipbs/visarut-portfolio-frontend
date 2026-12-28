@@ -13,12 +13,7 @@ const DESCRIPTION =
 export const metadata = generateSEO({ title: "Work", description: DESCRIPTION, url: "/portfolio", locale: "en" });
 
 export default async function EnglishPortfolioPage() {
-  let items: PortfolioItem[] = [];
-  try {
-    items = (await WordPressAPI.getAllPortfolios()).items.map(toEnglishPortfolio).filter(notNull);
-  } catch (error) {
-    console.error("Error fetching portfolios:", error);
-  }
+  const items: PortfolioItem[] = (await WordPressAPI.getAllPortfolios()).items.map(toEnglishPortfolio).filter(notNull);
   return (
     <>
       <JsonLd

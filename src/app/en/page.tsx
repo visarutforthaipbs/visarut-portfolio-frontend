@@ -9,12 +9,7 @@ export const metadata = generateSEO({ url: "/", locale: "en" });
 export const revalidate = 300;
 
 export default async function EnglishHomePage() {
-  let portfolios: PortfolioItem[] = [];
-  try {
-    portfolios = (await WordPressAPI.getAllPortfolios()).items.map(toEnglishPortfolio).filter(notNull);
-  } catch {
-    // Same as the Thai home page: the rest of the page stays available.
-  }
+  const portfolios: PortfolioItem[] = (await WordPressAPI.getAllPortfolios()).items.map(toEnglishPortfolio).filter(notNull);
   return (
     <>
       <JsonLd data={generatePersonSchema()} />

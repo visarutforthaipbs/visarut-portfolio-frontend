@@ -7,21 +7,14 @@ import { absoluteUrl, localeAlternates, translator, type Locale } from "@/lib/i1
 import BlogPostClient from "@/app/blog/[slug]/BlogPostClient";
 import { JsonLd } from "@/components/JsonLd";
 import { notFound, redirect } from "next/navigation";
+import { wpFetch } from "@/lib/wpFetch";
 
+/** null means WordPress has no such post. A failed request throws (see wpFetch). */
 async function getPost(slug: string, locale: Locale): Promise<BlogPost | null> {
-  try {
-    const postResponse = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `slug=${slug}`),
-      { next: { revalidate: 3600 } }
-    );
-    if (!postResponse.ok) return null;
-    const postData = await postResponse.json();
-    if (postData.length === 0) return null;
-    return locale === "en" ? toEnglishPost<BlogPost>(postData[0]) : postData[0];
-  } catch (error) {
-    console.error("Error fetching post:", error);
-    return null;
-  }
+  const res = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `slug=${slug}`));
+  const data = await res.json();
+  if (data.length === 0) return null;
+  return locale === "en" ? toEnglishPost<BlogPost>(data[0]) : data[0];
 }
 
 async function getFeaturedImage(mediaId: number): Promise<string | null> {

@@ -14,18 +14,8 @@ export const metadata: Metadata = generateSEO({
   url: "/portfolio",
 });
 
-async function getInitialPortfolios() {
-  try {
-    const response = await WordPressAPI.getAllPortfolios();
-    return response;
-  } catch (error) {
-    console.error("Error fetching initial portfolios:", error);
-    return { items: [], total: 0, totalPages: 0 };
-  }
-}
-
 export default async function PortfolioPage() {
-  const { items, total, totalPages } = await getInitialPortfolios();
+  const { items, total, totalPages } = await WordPressAPI.getAllPortfolios();
 
   return (
     <>
