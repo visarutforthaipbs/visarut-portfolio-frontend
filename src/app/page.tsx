@@ -10,12 +10,8 @@ export const metadata: Metadata = { alternates: localeAlternates("th", "/") };
 export const revalidate = 300;
 
 export default async function HomePage() {
-  let portfolios: PortfolioItem[] = [];
-  try {
-    portfolios = (await WordPressAPI.getAllPortfolios()).items;
-  } catch {
-    // The client can retry while the rest of the homepage remains available.
-  }
+  // Throws if WordPress fails, so the last good page stays up.
+  const portfolios: PortfolioItem[] = (await WordPressAPI.getAllPortfolios()).items;
   return (
     <>
       <JsonLd data={generatePersonSchema()} />

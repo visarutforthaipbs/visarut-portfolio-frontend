@@ -114,16 +114,12 @@ export async function CategoryView({ category, locale }: { category: string; loc
   const typedCategory = category as PortfolioCategory;
   const categoryName = categoryLabel(typedCategory, locale);
 
-  let portfolios: PortfolioItem[] = [];
-  try {
-    const response = await WordPressAPI.getPortfolios({
-      categories: typedCategory,
-      per_page: 100,
-    });
-    portfolios = locale === "en" ? response.items.map(toEnglishPortfolio).filter(notNull) : response.items;
-  } catch (err) {
-    console.error("Error loading category portfolios:", err);
-  }
+  const response = await WordPressAPI.getPortfolios({
+    categories: typedCategory,
+    per_page: 100,
+  });
+  const portfolios: PortfolioItem[] =
+    locale === "en" ? response.items.map(toEnglishPortfolio).filter(notNull) : response.items;
 
   return (
     <Layout>

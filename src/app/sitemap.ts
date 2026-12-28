@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { wpFetch } from "@/lib/wpFetch";
 import { siteConfig, wpApiUrl, CATEGORY_IDS } from "@/lib/config";
 import { getCategoryCounts } from "@/lib/categoryCounts";
 import type { PortfolioItem } from "@/types";
@@ -37,43 +38,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Fetch portfolio items
   let portfolioPages: MetadataRoute.Sitemap = [];
-  try {
-    const portfolioResponse = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `per_page=100`),
-      { next: { revalidate: 3600 } }
-    );
-    if (portfolioResponse.ok) {
-      const portfolios: PortfolioItem[] = await portfolioResponse.json();
-      newestPortfolio = newest(portfolios.map((item) => wpUtcIso(item.modified_gmt, item.modified)));
-      portfolioPages = portfolios.flatMap((item) => bilingual(`/portfolio/${item.slug}`, {
-        lastModified: new Date(wpUtcIso(item.modified_gmt, item.modified) as string),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      }, hasEnglishPortfolio(item.id)));
-    }
-  } catch (error) {
-    console.error("Sitemap: Error fetching portfolios:", error);
-  }
+  const portfolioResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `per_page=100`));
+  const portfolios: PortfolioItem[] = await portfolioResponse.json();
+  newestPortfolio = newest(portfolios.map((item) => wpUtcIso(item.modified_gmt, item.modified)));
+  portfolioPages = portfolios.flatMap((item) => bilingual(`/portfolio/${item.slug}`, {
+    lastModified: new Date(wpUtcIso(item.modified_gmt, item.modified) as string),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }, hasEnglishPortfolio(item.id)));
 
   // Fetch blog posts
   let blogPages: MetadataRoute.Sitemap = [];
-  try {
-    const blogResponse = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `per_page=100`),
-      { next: { revalidate: 3600 } }
-    );
-    if (blogResponse.ok) {
-      const posts: BlogPost[] = await blogResponse.json();
-      newestBlog = newest(posts.map((post) => wpUtcIso(post.modified_gmt, post.modified)));
-      blogPages = posts.flatMap((post) => bilingual(`/blog/${post.slug}`, {
-        lastModified: new Date(wpUtcIso(post.modified_gmt, post.modified) as string),
-        changeFrequency: "monthly" as const,
-        priority: 0.5,
-      }, hasEnglishPost(post.id)));
-    }
-  } catch (error) {
-    console.error("Sitemap: Error fetching blog posts:", error);
-  }
+  const blogResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `per_page=100`));
+  const posts: BlogPost[] = await blogResponse.json();
+  newestBlog = newest(posts.map((post) => wpUtcIso(post.modified_gmt, post.modified)));
+  blogPages = posts.flatMap((post) => bilingual(`/blog/${post.slug}`, {
+    lastModified: new Date(wpUtcIso(post.modified_gmt, post.modified) as string),
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }, hasEnglishPost(post.id)));
 
   // Static pages (about / contact / personal-projects are hand-edited: no data source,
   // so they keep the fixed date instead of a fabricated one)

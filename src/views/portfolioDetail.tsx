@@ -9,6 +9,7 @@ import { generateCreativeWorkSchema } from "@/lib/seo";
 import { hasEnglishPortfolio, notNull, toEnglishPortfolio } from "@/lib/english";
 import { absoluteUrl, categoryLabel, localeAlternates, translator, type Locale } from "@/lib/i18n";
 import { WordPressAPI } from "@/lib/wordpress";
+import { wpFetch } from "@/lib/wpFetch";
 import { notFound, redirect } from "next/navigation";
 
 function normalizeSlug(s: string): string {
@@ -27,19 +28,13 @@ function normalizeSlug(s: string): string {
 async function getPortfolioByIdFallback(slug: string): Promise<PortfolioItem | null> {
   const wanted = normalizeSlug(slug);
   for (let page = 1; page <= 5; page++) {
-    const listRes = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `per_page=100&page=${page}&_fields=id,slug`),
-      { next: { revalidate: 3600 } }
+    const listRes = await wpFetch(
+      wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `per_page=100&page=${page}&_fields=id,slug`)
     );
-    if (!listRes.ok) return null;
     const list: { id: number; slug: string }[] = await listRes.json();
     const hit = list.find((p) => normalizeSlug(p.slug) === wanted);
     if (hit) {
-      const res = await fetch(
-        wpApiUrl(`${siteConfig.api.wordpress.postsEndpoint}/${hit.id}`, "_embed=true"),
-        { next: { revalidate: 3600 } }
-      );
-      if (!res.ok) return null;
+      const res = await wpFetch(wpApiUrl(`${siteConfig.api.wordpress.postsEndpoint}/${hit.id}`, "_embed=true"));
       return WordPressAPI.transformPortfolioPost(await res.json());
     }
     if (list.length < 100) return null;
@@ -47,23 +42,14 @@ async function getPortfolioByIdFallback(slug: string): Promise<PortfolioItem | n
   return null;
 }
 
+/** null means WordPress has no such item. A failed request throws (see wpFetch). */
 async function getThaiPortfolio(slug: string): Promise<PortfolioItem | null> {
-  try {
-    const portfolioResponse = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `slug=${slug}&_embed=true`),
-      { next: { revalidate: 3600 } }
-    );
-
-    if (!portfolioResponse.ok) return await getPortfolioByIdFallback(slug);
-
-    const portfolioData = await portfolioResponse.json();
-    if (portfolioData.length === 0) return await getPortfolioByIdFallback(slug);
-
-    return WordPressAPI.transformPortfolioPost(portfolioData[0]);
-  } catch (error) {
-    console.error("Error fetching portfolio:", error);
-    return null;
-  }
+  const res = await wpFetch(wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `slug=${slug}&_embed=true`)).catch(
+    () => null // some long Thai slugs were refused by ?slug=, so still try by ID
+  );
+  const data = res ? await res.json() : [];
+  if (data.length === 0) return getPortfolioByIdFallback(slug);
+  return WordPressAPI.transformPortfolioPost(data[0]);
 }
 
 async function getPortfolio(slug: string, locale: Locale): Promise<PortfolioItem | null> {
