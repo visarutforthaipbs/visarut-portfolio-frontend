@@ -104,7 +104,7 @@ export default function PortfolioClient({
               "ภาพถ่าย วิดีโอ เว็บไซต์ และการสื่อสารข้อมูลเชิงภาพ โดย วิศรุต แสนคำ",
               "Photography, video, websites and visual communication of data by Visarut Sankham."
             )}{" "}
-            <span className="whitespace-nowrap">{t("รวม", "")} {hasLoaded ? sourcePortfolios.length : initialTotal} {t("ผลงาน", "projects")}</span>
+            <span className="whitespace-nowrap">{t("รวม", "")} {initialTotal} {t("ผลงาน", "projects")}</span>
           </>
         }
       />
