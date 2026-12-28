@@ -3,5 +3,7 @@
  * never a name, address or message. GA4 adds the page by itself.
  */
 export function trackContact(method: "form" | "email" | "phone") {
-  window.gtag?.("event", method === "form" ? "generate_lead" : "contact_click", { method });
+  // One event name each, so reports can tell them apart without a custom dimension in GA4.
+  const name = { form: "generate_lead", email: "email_click", phone: "phone_click" }[method];
+  window.gtag?.("event", name);
 }
