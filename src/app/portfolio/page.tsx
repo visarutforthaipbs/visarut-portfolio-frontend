@@ -6,10 +6,10 @@ import { WordPressAPI } from "@/lib/wordpress";
 export const revalidate = 300;
 
 const DESCRIPTION =
-  "รวมผลงานที่ผ่านมา แสดงความเชี่ยวชาญในการถ่ายภาพ วิดีโอ การพัฒนาเว็บไซต์ และการออกแบบ โดย วิศรุต แสนคำ";
+  "ผลงานภาพถ่ายสารคดี วิดีโอ เว็บไซต์ และงานออกแบบของ วิศรุต แสนคำ ผู้ผลิตสื่ออิสระในเชียงใหม่ เลือกดูตามประเภทงานหรือองค์กรที่ร่วมงาน";
 
 export const metadata: Metadata = generateSEO({
-  title: "ผลงาน",
+  title: "ผลงานภาพถ่าย วิดีโอ และเว็บไซต์",
   description: DESCRIPTION,
   url: "/portfolio",
 });

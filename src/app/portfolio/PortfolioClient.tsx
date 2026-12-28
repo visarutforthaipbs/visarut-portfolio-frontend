@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from "react";
 import { Layout, PageHeader } from "@/components/layout";
-import { usePortfolios } from "@/hooks/useWordPress";
 import { useLocale } from "@/hooks/useLocale";
 import { MarketplaceSearchBar, SortAndView } from "@/components/portfolio/MarketplaceSearchBar";
 import { MarketplaceSidebar, ORGANIZATIONS } from "@/components/portfolio/MarketplaceSidebar";
@@ -34,12 +33,7 @@ export default function PortfolioClient({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12; // fills 2- and 3-column rows; keeps the phone page short
 
-  const { portfolios, loading, error, hasLoaded, retry } = usePortfolios({
-    all: true,
-    // WordPress only has the Thai text; English items come translated from the server.
-    enabled: locale === "th",
-  });
-  const sourcePortfolios = hasLoaded ? portfolios : initialPortfolios;
+  const sourcePortfolios = initialPortfolios;
   // Filter items by Search Query and Selected Organization
   const filteredPortfolios = useMemo(() => {
     return sourcePortfolios.filter((item) => {
@@ -110,7 +104,7 @@ export default function PortfolioClient({
               "ภาพถ่าย วิดีโอ เว็บไซต์ และการสื่อสารข้อมูลเชิงภาพ โดย วิศรุต แสนคำ",
               "Photography, video, websites and visual communication of data by Visarut Sankham."
             )}{" "}
-            <span className="whitespace-nowrap">{t("รวม", "")} {hasLoaded ? sourcePortfolios.length : initialTotal} {t("ผลงาน", "projects")}</span>
+            <span className="whitespace-nowrap">{t("รวม", "")} {initialTotal} {t("ผลงาน", "projects")}</span>
           </>
         }
       />
@@ -161,14 +155,12 @@ export default function PortfolioClient({
                 hidePillsOnDesktop
               />
 
-              {error && <div role="alert">{t("โหลดข้อมูลล่าสุดไม่สำเร็จ", "The latest data could not be loaded.")} <button onClick={retry} className="underline min-h-[44px]">{t("ลองอีกครั้ง", "Try again")}</button></div>}
               {/* Grid / List Results — sr-only h2 keeps heading order h1 → h2 → h3 (cards) */}
               <h2 className="sr-only">{t("รายการผลงาน", "Projects")}</h2>
               <MarketplaceGrid
                 items={visiblePortfolios}
                 viewMode={viewMode}
                 onQuickView={(item) => setActiveQuickView(item)}
-                isLoading={loading && sourcePortfolios.length === 0}
               />
 
               {/* Pagination */}
