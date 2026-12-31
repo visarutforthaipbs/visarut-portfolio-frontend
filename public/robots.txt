@@ -3,47 +3,100 @@ Allow: /
 Disallow: /admin/
 Disallow: /private/
 Disallow: /.env
+Disallow: /agent/
 
 # AI Crawlers & Search Engines (GEO)
 User-agent: GPTBot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 # Search engines & social media preview bots
 User-agent: Googlebot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: Googlebot-Image
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: LinkedInBot
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 User-agent: WhatsApp
 Allow: /
+Disallow: /admin/
+Disallow: /private/
+Disallow: /.env
+Disallow: /agent/
 
 # Sitemap
 Sitemap: https://www.sankham.cv/sitemap.xml
