@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
     // Enable image optimization
     formats: ["image/webp", "image/avif"],
   },
+  // Honeypot: a fake .env (see src/lib/honeypot.ts)
+  async rewrites() {
+    return [{ source: "/:file(\\.env[\\w.]*)", destination: "/api/trap/env" }];
+  },
   // Security & CORS headers
   async headers() {
     return [
