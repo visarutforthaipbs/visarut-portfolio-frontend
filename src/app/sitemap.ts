@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(wpUtcIso(item.modified_gmt, item.modified) as string),
     changeFrequency: "monthly" as const,
     priority: 0.6,
-  }, hasEnglishPortfolio(item.id)));
+  }, hasEnglishPortfolio(item)));
 
   // Fetch blog posts
   let blogPages: MetadataRoute.Sitemap = [];
@@ -56,7 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(wpUtcIso(post.modified_gmt, post.modified) as string),
     changeFrequency: "monthly" as const,
     priority: 0.5,
-  }, hasEnglishPost(post.id)));
+  }, hasEnglishPost(post)));
 
   // Static pages (about / contact / personal-projects are hand-edited: no data source,
   // so they keep the fixed date instead of a fabricated one)

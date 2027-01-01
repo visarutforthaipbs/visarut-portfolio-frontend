@@ -117,6 +117,7 @@ export async function CategoryView({ category, locale }: { category: string; loc
   const response = await WordPressAPI.getPortfolios({
     categories: typedCategory,
     per_page: 100,
+    lang: locale === "en" ? "en" : undefined,
   });
   const portfolios: PortfolioItem[] =
     locale === "en" ? response.items.map(toEnglishPortfolio).filter(notNull) : response.items;

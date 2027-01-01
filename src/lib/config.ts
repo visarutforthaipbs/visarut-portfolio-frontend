@@ -55,7 +55,8 @@ export const siteConfig: SiteConfig = {
   },
   api: {
     wordpress: {
-      baseUrl: "https://api.sankham.cv",
+      // Set NEXT_PUBLIC_CMS_URL to try the site against another CMS.
+      baseUrl: process.env.NEXT_PUBLIC_CMS_URL || "https://api.sankham.cv",
       restBase: "/wp/v2",
       postsEndpoint: "/portfolios",
       categoriesEndpoint: "/portfolio_category",
@@ -64,6 +65,9 @@ export const siteConfig: SiteConfig = {
     },
   },
 };
+
+/** Asks the CMS to send the English text too. */
+export const langParam = (locale: "th" | "en") => (locale === "en" ? "&lang=en" : "");
 
 /**
  * Build a WordPress REST API URL using ?rest_route= format

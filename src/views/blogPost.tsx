@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteConfig, wpApiUrl } from "@/lib/config";
+import { langParam, siteConfig, wpApiUrl } from "@/lib/config";
 import type { BlogPost, WordPressFeaturedMedia } from "@/types/wordpress";
 import { decodeHtmlEntities, getBlogPostImage, wpUtcIso } from "@/utils";
 import { hasEnglishPost, toEnglishPost } from "@/lib/english";
@@ -11,7 +11,7 @@ import { wpFetch } from "@/lib/wpFetch";
 
 /** null means WordPress has no such post. A failed request throws (see wpFetch). */
 async function getPost(slug: string, locale: Locale): Promise<BlogPost | null> {
-  const res = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `slug=${slug}`));
+  const res = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `slug=${slug}${langParam(locale)}`));
   const data = await res.json();
   if (data.length === 0) return null;
   return locale === "en" ? toEnglishPost<BlogPost>(data[0]) : data[0];
@@ -44,12 +44,12 @@ async function getFeaturedImage(mediaId: number): Promise<string | null> {
 export async function blogStaticParams(locale: Locale) {
   try {
     const res = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, "per_page=100&_fields=id,slug"),
+      wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, "per_page=100&_fields=id,slug,has_en"),
       { next: { revalidate: 3600 } }
     );
     if (!res.ok) return [];
-    const rows: { id: number; slug: string }[] = await res.json();
-    return rows.filter((row) => locale === "th" || hasEnglishPost(row.id)).map((row) => ({ slug: row.slug }));
+    const rows: { id: number; slug: string; has_en?: boolean }[] = await res.json();
+    return rows.filter((row) => locale === "th" || hasEnglishPost(row)).map((row) => ({ slug: row.slug }));
   } catch {
     return [];
   }
@@ -118,7 +118,7 @@ export async function blogPostMetadata(slug: string, locale: Locale): Promise<Me
         ? [featuredImageUrl]
         : [fallbackImage],
     },
-    alternates: localeAlternates(locale, path, hasEnglishPost(post.id)),
+    alternates: localeAlternates(locale, path, hasEnglishPost(post)),
   };
 }
 
