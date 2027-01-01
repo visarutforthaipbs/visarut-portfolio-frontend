@@ -1,6 +1,6 @@
 import axios from "axios";
 import { apiCache } from "./cache";
-import { CATEGORY_IDS, categoryIdToSlug } from "./config";
+import { CATEGORY_IDS, categoryIdToSlug, siteConfig } from "./config";
 import { formatDate } from "@/utils";
 import { formatDateEn, type Locale } from "@/lib/i18n";
 import type {
@@ -17,7 +17,7 @@ import type {
 } from "@/types";
 
 // WordPress API Configuration
-const WP_BASE = "https://api.sankham.cv";
+const WP_BASE = siteConfig.api.wordpress.baseUrl;
 
 // Create axios instance with default config
 const wpApi = axios.create({
@@ -69,12 +69,12 @@ wpApi.interceptors.response.use(
 
 // WordPress API Client Class
 export class WordPressAPI {
-  static async getAllPortfolios(signal?: AbortSignal): Promise<PortfolioResponse> {
-    const first = await this.getPortfolios({ per_page: 100, page: 1 }, signal);
+  static async getAllPortfolios(signal?: AbortSignal, lang?: "en"): Promise<PortfolioResponse> {
+    const first = await this.getPortfolios({ per_page: 100, page: 1, lang }, signal);
     const items = [...first.items];
     for (let page = 2; page <= first.totalPages; page++) {
       signal?.throwIfAborted();
-      const next = await this.getPortfolios({ per_page: 100, page }, signal);
+      const next = await this.getPortfolios({ per_page: 100, page, lang }, signal);
       items.push(...next.items);
     }
     return { ...first, items: Array.from(new Map(items.map(item => [item.id, item])).values()) };
@@ -90,6 +90,7 @@ export class WordPressAPI {
     search?: string;
     orderby?: string;
     order?: "asc" | "desc";
+    lang?: "en";
   }, signal?: AbortSignal): Promise<PortfolioResponse> {
     // Create cache key
     const cacheKey = `portfolios_${JSON.stringify(params || {})}`;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PORTFOLIO_SEO_OVERRIDES } from "@/lib/seoOverrides";
-import { CATEGORY_IDS, siteConfig, wpApiUrl } from "@/lib/config";
+import { CATEGORY_IDS, siteConfig, wpApiUrl, langParam } from "@/lib/config";
 import type { PortfolioItem, WordPressFeaturedMedia } from "@/types";
 import { getBlogPostImage, decodeHtmlEntities, wpUtcIso } from "@/utils";
 import PortfolioDetailClient from "@/app/portfolio/[slug]/PortfolioDetailClient";
@@ -25,7 +25,7 @@ function normalizeSlug(s: string): string {
  * slugs, while the same posts load fine by ID. Fall back to resolving the ID
  * from the (cached) slug list, then fetch by ID.
  */
-async function getPortfolioByIdFallback(slug: string): Promise<PortfolioItem | null> {
+async function getPortfolioByIdFallback(slug: string, locale: Locale): Promise<PortfolioItem | null> {
   const wanted = normalizeSlug(slug);
   for (let page = 1; page <= 5; page++) {
     const listRes = await wpFetch(
@@ -34,7 +34,7 @@ async function getPortfolioByIdFallback(slug: string): Promise<PortfolioItem | n
     const list: { id: number; slug: string }[] = await listRes.json();
     const hit = list.find((p) => normalizeSlug(p.slug) === wanted);
     if (hit) {
-      const res = await wpFetch(wpApiUrl(`${siteConfig.api.wordpress.postsEndpoint}/${hit.id}`, "_embed=true"));
+      const res = await wpFetch(wpApiUrl(`${siteConfig.api.wordpress.postsEndpoint}/${hit.id}`, `_embed=true${langParam(locale)}`));
       return WordPressAPI.transformPortfolioPost(await res.json());
     }
     if (list.length < 100) return null;
@@ -43,17 +43,17 @@ async function getPortfolioByIdFallback(slug: string): Promise<PortfolioItem | n
 }
 
 /** null means WordPress has no such item. A failed request throws (see wpFetch). */
-async function getThaiPortfolio(slug: string): Promise<PortfolioItem | null> {
-  const res = await wpFetch(wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `slug=${slug}&_embed=true`)).catch(
+async function getCmsPortfolio(slug: string, locale: Locale): Promise<PortfolioItem | null> {
+  const res = await wpFetch(wpApiUrl(siteConfig.api.wordpress.postsEndpoint, `slug=${slug}&_embed=true${langParam(locale)}`)).catch(
     () => null // some long Thai slugs were refused by ?slug=, so still try by ID
   );
   const data = res ? await res.json() : [];
-  if (data.length === 0) return getPortfolioByIdFallback(slug);
+  if (data.length === 0) return getPortfolioByIdFallback(slug, locale);
   return WordPressAPI.transformPortfolioPost(data[0]);
 }
 
 async function getPortfolio(slug: string, locale: Locale): Promise<PortfolioItem | null> {
-  const item = await getThaiPortfolio(slug);
+  const item = await getCmsPortfolio(slug, locale);
   return item && locale === "en" ? toEnglishPortfolio(item) : item;
 }
 
@@ -137,8 +137,8 @@ async function getRelated(portfolio: PortfolioItem, locale: Locale): Promise<Por
     items.forEach((item) => {
       if (item.id !== portfolio.id && pick.size < 3) pick.set(item.id, item);
     });
-  add(await load(`portfolio_category=${CATEGORY_IDS[portfolio.category]}&per_page=4&_embed=true`));
-  if (pick.size < 3) add(await load("per_page=7&_embed=true"));
+  add(await load(`portfolio_category=${CATEGORY_IDS[portfolio.category]}&per_page=4&_embed=true${langParam(locale)}`));
+  if (pick.size < 3) add(await load(`per_page=7&_embed=true${langParam(locale)}`));
   // Cards do not use the body, so keep it out of the page payload.
   return [...pick.values()].map((item) => ({ ...item, content: { ...item.content, rendered: "" } }));
 }
@@ -153,12 +153,12 @@ async function getRelated(portfolio: PortfolioItem, locale: Locale): Promise<Por
 export async function portfolioStaticParams(locale: Locale) {
   try {
     const res = await fetch(
-      wpApiUrl(siteConfig.api.wordpress.postsEndpoint, "per_page=100&_fields=id,slug"),
+      wpApiUrl(siteConfig.api.wordpress.postsEndpoint, "per_page=100&_fields=id,slug,has_en"),
       { next: { revalidate: 3600 } }
     );
     if (!res.ok) return [];
-    const rows: { id: number; slug: string }[] = await res.json();
-    return rows.filter((row) => locale === "th" || hasEnglishPortfolio(row.id)).map((row) => ({ slug: row.slug }));
+    const rows: { id: number; slug: string; has_en?: boolean }[] = await res.json();
+    return rows.filter((row) => locale === "th" || hasEnglishPortfolio(row)).map((row) => ({ slug: row.slug }));
   } catch {
     return [];
   }
@@ -232,7 +232,7 @@ export async function portfolioMetadata(slug: string, locale: Locale): Promise<M
         ? [featuredImageUrl]
         : [fallbackImage],
     },
-    alternates: localeAlternates(locale, path, hasEnglishPortfolio(portfolio.id)),
+    alternates: localeAlternates(locale, path, hasEnglishPortfolio(portfolio)),
   };
 }
 
@@ -243,7 +243,7 @@ export async function PortfolioDetailView({ slug, locale }: { slug: string; loca
 
   if (!portfolio) {
     // Not translated yet: show the Thai page instead of a dead end.
-    const thai = locale === "en" ? await getThaiPortfolio(slug) : null;
+    const thai = locale === "en" ? await getCmsPortfolio(slug, "th") : null;
     if (thai) redirect(`/portfolio/${thai.slug}`);
     notFound();
   }

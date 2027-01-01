@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/wp-content/uploads/**",
       },
+      // Pictures uploaded in EmDash, and their resized copies.
+      { protocol: "https", hostname: "api.sankham.cv", port: "", pathname: "/_emdash/api/media/file/**" },
+      { protocol: "https", hostname: "api.sankham.cv", port: "", pathname: "/img/**" },
       {
         protocol: "https",
         hostname: "visarutsankham.com",

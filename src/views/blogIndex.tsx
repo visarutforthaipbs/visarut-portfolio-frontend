@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { wpFetch } from "@/lib/wpFetch";
 import BlogClient from "@/app/blog/BlogClient";
-import { siteConfig, wpApiUrl } from "@/lib/config";
+import { langParam, siteConfig, wpApiUrl } from "@/lib/config";
 import { generateSEO, generateHubPageSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import type { BlogPost, BlogCategory } from "@/types/wordpress";
@@ -17,8 +17,8 @@ const DESCRIPTION = [
 export const blogMetadata = (locale: Locale): Metadata =>
   generateSEO({ title: translator(locale)(...TITLE), description: translator(locale)(...DESCRIPTION), url: "/blog", locale });
 
-async function getBlogData() {
-  const postsResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, "_embed=true"));
+async function getBlogData(locale: Locale) {
+  const postsResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogPostsEndpoint, `_embed=true${langParam(locale)}`));
   const posts: BlogPost[] = await postsResponse.json();
 
   const categoriesResponse = await wpFetch(wpApiUrl(siteConfig.api.wordpress.blogCategoriesEndpoint));
@@ -29,7 +29,7 @@ async function getBlogData() {
 
 export async function BlogIndexView({ locale }: { locale: Locale }) {
   const t = translator(locale);
-  const data = await getBlogData();
+  const data = await getBlogData(locale);
   const posts = locale === "en" ? data.posts.map(toEnglishPost).filter(notNull) : data.posts;
   const categories =
     locale === "en" ? data.categories.map((c) => ({ ...c, name: englishBlogCategory(c.id, c.name) })) : data.categories;
