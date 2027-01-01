@@ -21,7 +21,9 @@ export function localeFromPath(pathname: string | null | undefined): Locale {
 }
 
 /** Same page in the other language: drop or add the /en prefix. */
-export function switchLocalePath(pathname: string): { locale: Locale; path: string } {
+export function switchLocalePath(rawPath: string): { locale: Locale; path: string } {
+  // While prerendering, Next reports "/index" for the home page and encodes Thai slugs a second time.
+  const pathname = rawPath.replace(/%25(?=[0-9a-f]{2})/gi, "%").replace(/^(\/en)?\/index$/, "$1") || "/";
   if (localeFromPath(pathname) === "en") return { locale: "th", path: pathname.slice(3) || "/" };
   return { locale: "en", path: localePath("en", pathname) };
 }
